@@ -78,6 +78,14 @@ pub extern "C" fn oxide_graphics_draw_mesh_with_transparency(
     transform: Transform,
     transparency: f32,
 ) -> OxideStatus {
+    oxide_graphics_draw_mesh_instance(graphics, mesh, material, transform, transparency, 0)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn oxide_graphics_draw_mesh_instance(
+    graphics: OxideGraphicsHandle, mesh: OxideMeshHandle, material: OxideMaterialHandle,
+    transform: Transform, transparency: f32, instance_id: u64,
+) -> OxideStatus {
     ffi_boundary(|| {
         if let Err(error) = crate::graphics::shadow::validate_transparency(transparency) {
             set_last_error(error.to_string());
@@ -91,7 +99,7 @@ pub extern "C" fn oxide_graphics_draw_mesh_with_transparency(
 
         let Some(result) = with_mesh(mesh, |mesh| {
             with_material(material, |material| {
-                graphics.draw_mesh_with_transparency(mesh, material, &transform, transparency)
+                graphics.draw_mesh_with_instance(mesh, material, &transform, transparency, instance_id)
             })
         }) else {
             set_last_error("mesh handle is invalid");
@@ -106,7 +114,7 @@ pub extern "C" fn oxide_graphics_draw_mesh_with_transparency(
         };
 
         match result {
-            Ok(()) => OxideStatus::Ok,
+            Ok(()) => { graphics.tag_raycast_source(mesh.0); OxideStatus::Ok },
 
             Err(error) => {
                 set_last_error(error.to_string());

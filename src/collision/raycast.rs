@@ -36,6 +36,11 @@ fn invalid(argument: &'static str, message: &'static str) -> OxideError {
 // Transform bounds in double precision, just like the narrow phase. This also
 // supports flattened transforms without an inverse and avoids tiny-direction cutoffs.
 fn entry(bounds: &Aabb, matrix: &Mat4, origin: D3, direction: D3, limit: f64) -> Option<f64> {
+    let (low, high) = transformed_bounds(bounds, matrix);
+    interval(low, high, origin, direction, limit)
+}
+
+pub(super) fn transformed_bounds(bounds: &Aabb, matrix: &Mat4) -> (D3, D3) {
     let mut low = [f64::INFINITY; 3];
     let mut high = [f64::NEG_INFINITY; 3];
     for x in [bounds.min.x, bounds.max.x] {
@@ -46,6 +51,10 @@ fn entry(bounds: &Aabb, matrix: &Mat4, origin: D3, direction: D3, limit: f64) ->
             }
         }
     }
+    (low, high)
+}
+
+pub(super) fn interval(mut low: D3, mut high: D3, origin: D3, direction: D3, limit: f64) -> Option<f64> {
     let (mut near, mut far) = (0.0f64, limit);
     for i in 0..3 {
         // Rounding in the affine sums must not exclude a triangle on a box face.
@@ -94,16 +103,21 @@ fn triangle(a: D3, b: D3, c: D3, origin: D3, direction: D3) -> Option<(f64, D3, 
 /// match rendering. Equal-distance ties choose the lowest original triangle index.
 /// Geometry edits invalidate the shared mesh-owned BVH automatically.
 pub fn raycast(mesh: &Mesh, transform: &Transform, origin: Vec3, direction: Vec3, max_distance: f32) -> OxideResult<Option<RayHit>> {
+    let (origin, direction) = prepare_ray(origin, direction, max_distance)?;
+    let matrix = transform.matrix_around(mesh.pivot());
+    if !(0..4).all(|i| (0..4).all(|j| matrix.get(i,j).is_finite())) { return Err(invalid("transform", "matrix and mesh pivot must be finite")); }
+    let tree = mesh.collision_cache().raycast_tree(mesh)?;
+    Ok(traverse(mesh, &tree, &matrix, origin, direction, max_distance as f64))
+}
+
+pub(super) fn prepare_ray(origin: Vec3, direction: Vec3, max_distance: f32) -> OxideResult<(D3, D3)> {
     let origin = vector(origin); let mut direction = vector(direction);
     if !origin.iter().all(|v| v.is_finite()) { return Err(invalid("origin", "must be finite")); }
     let length = dot(direction,direction).sqrt();
     if !length.is_finite() || length == 0.0 { return Err(invalid("direction", "must be finite and nonzero")); }
     for v in &mut direction { *v /= length; }
     if max_distance.is_nan() || max_distance < 0.0 { return Err(invalid("max_distance", "must be nonnegative or positive infinity")); }
-    let matrix = transform.matrix_around(mesh.pivot());
-    if !(0..4).all(|i| (0..4).all(|j| matrix.get(i,j).is_finite())) { return Err(invalid("transform", "matrix and mesh pivot must be finite")); }
-    let tree = mesh.collision_cache().raycast_tree(mesh)?;
-    Ok(traverse(mesh, &tree, &matrix, origin, direction, max_distance as f64))
+    Ok((origin, direction))
 }
 
 fn traverse(mesh: &Mesh, tree: &Bvh, matrix: &Mat4, origin: D3, direction: D3, mut limit: f64) -> Option<RayHit> {

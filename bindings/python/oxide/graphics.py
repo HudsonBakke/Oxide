@@ -856,9 +856,11 @@ class Graphics:
         material: Material,
         transform: Transform,
         transparency: float = 0.0,
+        instance_id: int = 0,
     ) -> None:
         """Submits a mesh and captures current draw state for rendering at frame end.
 
+        instance_id optionally identifies this draw in open raycasts; zero is untagged.
         transparency controls visibility and shadows: zero is opaque, one is invisible,
         and intermediate values transmit that fraction per front-facing surface.
         Must be finite and in [0,1]. Up to eight transparent depths are retained per
@@ -868,6 +870,8 @@ class Graphics:
         per frame, or exhausted GPU descriptor capacity raises a renderer error.
         Earlier successful draws remain queued.
         """
+        if not isinstance(instance_id, int) or not 0 <= instance_id <= 0xFFFFFFFFFFFFFFFF:
+            raise ValueError("instance_id must be an unsigned 64-bit integer")
         self._require_valid()
 
         if not isinstance(mesh, Mesh):
@@ -880,14 +884,17 @@ class Graphics:
         if not math.isfinite(transparency) or not 0.0 <= transparency <= 1.0:
             raise ValueError("transparency must be finite and between zero and one")
         _native.check(
-            _native.lib.oxide_graphics_draw_mesh_with_transparency(
+            _native.lib.oxide_graphics_draw_mesh_instance(
                 self._handle,
                 mesh._handle,
                 material._handle,
                 transform,
                 transparency,
+                instance_id,
             )
         )
+        from .collision import _record_drawn_mesh
+        _record_drawn_mesh(mesh)
 
     def set_environment(
         self,
@@ -1056,3 +1063,8 @@ _native.lib.oxide_graphics_draw_text.argtypes = [_native.NativeGraphicsHandle, c
 _native.lib.oxide_graphics_draw_text.restype = ctypes.c_int
 _native.lib.oxide_graphics_measure_text.argtypes = [_native.NativeGraphicsHandle, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_float, _NativeDraw2DOptions, ctypes.POINTER(Vec2)]
 _native.lib.oxide_graphics_measure_text.restype = ctypes.c_int
+
+_native.lib.oxide_graphics_draw_mesh_instance.argtypes = [
+    _native.NativeGraphicsHandle, _native.NativeMeshHandle, _native.NativeMaterialHandle,
+    Transform, ctypes.c_float, ctypes.c_uint64]
+_native.lib.oxide_graphics_draw_mesh_instance.restype = ctypes.c_int

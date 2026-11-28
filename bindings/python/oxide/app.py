@@ -252,6 +252,8 @@ class Game:
             if callback_exception is not None:
                 return
 
+            from .collision import _begin_draw_frame
+            _begin_draw_frame()
             graphics = Graphics(graphics_handle)
 
             try:
@@ -274,10 +276,14 @@ class Game:
             draw=on_draw,
         )
 
-        status = _native.lib.oxide_run(
-            native_config,
-            callbacks,
-        )
+        from .collision import _clear_drawn_meshes
+        try:
+            status = _native.lib.oxide_run(
+                native_config,
+                callbacks,
+            )
+        finally:
+            _clear_drawn_meshes()
 
         # Keep all CFUNCTYPE objects alive until Rust's event
         # loop has completely returned.

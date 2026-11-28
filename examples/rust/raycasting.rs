@@ -1,11 +1,11 @@
 //! Left/Right moves a cube through a centre-screen picking ray; Escape exits.
-use oxide::{app::{self, AppConfig, Game, GameTime}, collision::{raycast, RayHit}, content::ContentManager,
+use oxide::{app::{self, AppConfig, Game, GameTime}, collision::{raycast_world, WorldRayHit}, content::ContentManager,
     graphics::{Camera, Color, DirectionalLight, Environment, Graphics, Material, Mesh},
     input::{Keyboard, Keys}, math::{Angle, Transform, Vec2, Vec3}};
 
 struct Raycasting {
     mesh: Mesh, transform: Transform, camera: Camera, blue: Material, gold: Material,
-    light: DirectionalLight, environment: Environment, hit: Option<RayHit>,
+    light: DirectionalLight, environment: Environment, hit: Option<WorldRayHit>,
 }
 impl Raycasting {
     fn new() -> Self {
@@ -25,15 +25,18 @@ impl Game for Raycasting {
         self.transform.translate_by(Vec3::new(movement as f32 * 2.0 * dt,0.0,0.0));
         self.transform.rotate_yaw_by(Angle::radians(dt * 0.5));
         // Query logic belongs in Update and needs no renderer or scene registration.
-        self.hit = raycast(&self.mesh,&self.transform,self.camera.position(),Vec3::new(0.0,0.0,-1.0),10.0).unwrap();
+        self.hit = raycast_world(self.camera.position(),Vec3::new(0.0,0.0,-1.0),20.0).unwrap();
     }
     fn draw(&mut self, graphics: &mut Graphics) {
         graphics.set_environment(&self.environment); graphics.add_light(&self.light);
         let screen = graphics.full_rect(); graphics.bind_camera(&self.camera,screen).unwrap();
-        graphics.draw_mesh(&self.mesh,if self.hit.is_some() { &self.gold } else { &self.blue },&self.transform).unwrap();
+        graphics.draw_mesh_with_instance(&self.mesh,if self.hit.as_ref().is_some_and(|h| h.instance_id==1) { &self.gold } else { &self.blue },&self.transform,0.0,1).unwrap();
+        // The same mesh asset represents two gameplay objects, distinguished by ID.
+        let mut wall=Transform::new(); wall.set_position(Vec3::new(0.0,0.0,-4.0)); wall.set_scale(Vec3::new(5.0,3.0,0.3));
+        graphics.draw_mesh_with_instance(&self.mesh,&self.blue,&wall,0.0,2).unwrap();
         graphics.draw_text("+",Vec2::new(screen.width*0.5-5.0,screen.height*0.5-10.0),Color::WHITE).unwrap();
-        let status = self.hit.map_or_else(|| "Miss".to_string(),|h| format!("Hit: {:.2} units | triangle {}",h.distance,h.triangle_index));
-        graphics.draw_text(&format!("Left/Right: move cube | Escape: quit\nCentre ray: 10 world units\n{status}"),Vec2::new(24.0,24.0),Color::WHITE).unwrap();
+        let status = self.hit.as_ref().map_or_else(|| "Miss".to_string(),|h| format!("{}: {:.2} units | triangle {}",if h.instance_id==1 {"Enemy"} else {"World wall"},h.hit.distance,h.hit.triangle_index));
+        graphics.draw_text(&format!("Left/Right: move cube | Escape: quit\nOpen ray: 20 world units\n{status}"),Vec2::new(24.0,24.0),Color::WHITE).unwrap();
     }
 }
 fn main() -> Result<(), oxide::app::AppError> {

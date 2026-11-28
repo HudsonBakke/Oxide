@@ -12,6 +12,7 @@ use super::{
 /// rendering, presentation, and surface resizing.
 pub struct Graphics {
     text_cache: super::text::TextCache,
+    draw_world: crate::collision::world::DrawWorld,
     device: D3D12Device,
     renderer: D3D12Renderer,
     swap_chain: D3D12SwapChain,
@@ -48,6 +49,7 @@ impl Graphics {
 
         Ok(Self {
             text_cache: Default::default(),
+            draw_world: Default::default(),
             device,
             renderer,
             swap_chain,
@@ -56,12 +58,14 @@ impl Graphics {
 
     pub(crate) fn begin_frame(&mut self) -> GraphicsResult<()> {
         self.renderer.begin_frame(&self.device, &self.swap_chain)?;
+        self.draw_world.begin();
 
         Ok(())
     }
 
     pub(crate) fn end_frame(&mut self) -> GraphicsResult<()> {
         self.renderer.end_frame(&self.device, &self.swap_chain)?;
+        self.draw_world.publish();
 
         Ok(())
     }
@@ -142,9 +146,20 @@ impl Graphics {
         transform: &Transform,
         transparency: f32,
     ) -> GraphicsResult<()> {
+        self.draw_mesh_with_instance(mesh, material, transform, transparency, 0)
+    }
+
+    /// Submits a mesh and optional gameplay instance ID for open raycasting.
+    /// Uses the same rendering/transparency contract as draw_mesh_with_transparency.
+    /// Zero is untagged; use distinct IDs for objects sharing the same mesh asset.
+    pub fn draw_mesh_with_instance(&mut self, mesh: &Mesh, material: &Material,
+        transform: &Transform, transparency: f32, instance_id: u64) -> GraphicsResult<()> {
         self.renderer.draw_mesh(&self.device, mesh, material, transform, transparency)?;
+        self.draw_world.record(mesh, transform, instance_id);
         Ok(())
     }
+
+    pub(crate) fn tag_raycast_source(&mut self, handle: u64) { self.draw_world.tag_source(handle); }
 
     /// Resizes the graphics presentation surface.
     pub(crate) fn resize(&mut self, width: u32, height: u32) -> GraphicsResult<()> {
@@ -261,4 +276,8 @@ fn validate_exposure(exposure: f32) -> crate::OxideResult<()> {
         });
     }
     Ok(())
+}
+
+impl Drop for Graphics {
+    fn drop(&mut self) { crate::collision::world::clear(); }
 }

@@ -72,3 +72,35 @@ pub extern "C" fn oxide_collision_raycast(
         }
     })
 }
+
+#[repr(C)]
+#[derive(Default, Clone, Copy)]
+pub struct NativeWorldRayHit {
+    pub hit: crate::collision::RayHit,
+    pub transform: Transform,
+    pub mesh_id: u64,
+    pub instance_id: u64,
+    pub source_mesh: u64,
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn oxide_collision_raycast_world(
+    origin: crate::math::Vec3, direction: crate::math::Vec3, max_distance: f32,
+    hit: *mut NativeWorldRayHit, found: *mut u8,
+) -> OxideStatus {
+    ffi_boundary(|| {
+        if hit.is_null() || found.is_null() {
+            set_last_error("hit and found pointers cannot be null");
+            return OxideStatus::InvalidArgument;
+        }
+        match crate::collision::raycast_world(origin,direction,max_distance) {
+            Ok(result) => {
+                let value = result.map(|r| NativeWorldRayHit {hit:r.hit, transform:r.transform,
+                    mesh_id:r.mesh_id, instance_id:r.instance_id, source_mesh:r.source_handle});
+                unsafe { *found = u8::from(value.is_some()); *hit = value.unwrap_or_default(); }
+                OxideStatus::Ok
+            }
+            Err(error) => { set_last_error(error.to_string()); OxideStatus::InvalidArgument }
+        }
+    })
+}

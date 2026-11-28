@@ -8,6 +8,10 @@ internal static class RaycastChecks
     internal static void Run()
     {
         if(Marshal.SizeOf<RayHit>()!=44) throw new Exception("RayHit layout mismatch");
+        var native=typeof(Collision).Assembly.GetType("Oxide.Collision.NativeWorldRayHit")!;
+        if(Marshal.SizeOf(native)!=112) throw new Exception("WorldRayHit layout mismatch");
+        if(Collision.Raycast(new Vec3(),new Vec3(0,0,1)) is not null)
+            throw new Exception("World was not empty before its first frame");
         var mesh=new Mesh([
             new Vertex(new Vec3(-1,-1,0),new Vec3(0,0,1),new Vec2()),
             new Vertex(new Vec3(1,-1,0),new Vec3(0,0,1),new Vec2()),

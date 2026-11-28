@@ -1256,6 +1256,34 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
         OxideTransform transform, OxideVec3 origin, OxideVec3 direction,
         float max_distance, OxideRayHit *hit, uint8_t *found);
 
+    /** Closest DrawMesh instance in the most recently completed game-thread frame.
+     * source_mesh is the original draw's borrowed mesh token, for identification;
+     * low-level callers must retain its owner to use the token as a mesh handle.
+     * Managed bindings retain/return the original wrapper automatically.
+     */
+    typedef struct OxideWorldRayHit {
+        OxideRayHit hit;
+        OxideTransform transform;
+        uint64_t mesh_id;
+        uint64_t instance_id;
+        uint64_t source_mesh;
+    } OxideWorldRayHit;
+
+    /** Open world query. Same ray validation/outputs contract as per-mesh raycast.
+     * Empty before the first completed draw and after graphics shutdown. Queries
+     * use drawn snapshots, including off-camera/transparent mesh submissions.
+     * A miss sets found=0; hit has default values. Errors leave outputs unchanged.
+     */
+    OXIDE_API OxideStatus oxide_collision_raycast_world(OxideVec3 origin,
+        OxideVec3 direction, float max_distance, OxideWorldRayHit *hit, uint8_t *found);
+
+    /** DrawMesh with a gameplay instance ID for open raycast results; zero is untagged.
+     * Rendering and transparency match oxide_graphics_draw_mesh_with_transparency.
+     */
+    OXIDE_API OxideStatus oxide_graphics_draw_mesh_instance(OxideGraphicsHandle graphics,
+        OxideMeshHandle mesh, OxideMaterialHandle material, OxideTransform transform,
+        float transparency, uint64_t instance_id);
+
     /* ============================================================
  * Input
  * ============================================================ */

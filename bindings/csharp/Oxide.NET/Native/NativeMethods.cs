@@ -325,6 +325,13 @@ internal static class NativeMethods
         out Oxide.Collision.RayHit hit, out byte found);
 
     [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern OxideStatus oxide_collision_raycast_world(Vec3 origin, Vec3 direction,
+        float maxDistance,out Oxide.Collision.NativeWorldRayHit hit,out byte found);
+    [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern OxideStatus oxide_graphics_draw_mesh_instance(NativeGraphicsHandle graphics,
+        MeshSafeHandle mesh, MaterialSafeHandle material, Transform transform, float transparency, ulong instanceId);
+
+    [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
     internal static extern OxideStatus oxide_keyboard_get_state(out NativeKeyboardState result);
 
     [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]

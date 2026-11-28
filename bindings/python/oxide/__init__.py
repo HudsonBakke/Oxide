@@ -19,7 +19,7 @@ from .errors import (
     OxideStatus,
 )
 from .audio import Audio, AudioSettings, AudioSource, AudioListener, PlaybackState
-from .collision import RayHit, collides, raycast
+from .collision import RayHit, WorldRayHit, collides, raycast, raycast_world
 from .app import (
     AppConfig,
     Game,
@@ -75,7 +75,7 @@ __all__ = [
     "InvalidOperationError",
     "OxideError",
     "OxideStatus",
-    "collides", "raycast", "RayHit",
+    "collides", "raycast", "RayHit", "raycast_world", "WorldRayHit",
     "Angle",
     "AppConfig",
     "Game",

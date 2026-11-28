@@ -12,3 +12,6 @@ pub use query::collides;
 
 mod raycast;
 pub use raycast::{RayHit, raycast};
+
+pub(crate) mod world;
+pub use world::{WorldRayHit, raycast_world};

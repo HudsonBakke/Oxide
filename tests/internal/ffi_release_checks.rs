@@ -62,3 +62,17 @@ fn raycast_abi_validates_outputs_handles_and_clears_misses() {
     assert_eq!(oxide_collision_raycast(handle,transform,Vec3::default(),direction,10.0,&mut hit,&mut found),OxideStatus::InvalidArgument);
     assert_eq!(found,77);
 }
+
+#[test]
+fn world_raycast_abi_empty_errors_and_layout() {
+    use crate::ffi::collision::{NativeWorldRayHit, oxide_collision_raycast_world};
+    use crate::math::Vec3;
+    crate::collision::world::clear();
+    assert_eq!(std::mem::size_of::<NativeWorldRayHit>(),112);
+    let mut hit=NativeWorldRayHit::default(); let mut found=88;
+    assert_eq!(oxide_collision_raycast_world(Vec3::default(),Vec3::new(0.0,0.0,1.0),10.0,&mut hit,&mut found),OxideStatus::Ok);
+    assert_eq!(found,0);
+    found=88;
+    assert_eq!(oxide_collision_raycast_world(Vec3::default(),Vec3::default(),10.0,&mut hit,&mut found),OxideStatus::InvalidArgument);
+    assert_eq!(found,88);
+}

@@ -184,6 +184,7 @@ public abstract class Game : IDisposable
         }
         finally
         {
+            Oxide.Collision.DrawnMeshes.Clear();
             Marshal.FreeCoTaskMem(title);
         }
     }
@@ -242,6 +243,7 @@ public abstract class Game : IDisposable
             return;
         }
 
+        Oxide.Collision.DrawnMeshes.BeginFrame();
         var graphics = new Graphics.Graphics(graphicsHandle);
 
         try

@@ -269,6 +269,9 @@ impl Mesh {
         Arc::downgrade(&self.lifetime)
     }
 
+    /// Stable identity of this mesh asset; separate draw instances can share it.
+    pub fn identity(&self) -> u64 { self.id.0 }
+
     pub(crate) fn id(&self) -> MeshId {
         self.id
     }

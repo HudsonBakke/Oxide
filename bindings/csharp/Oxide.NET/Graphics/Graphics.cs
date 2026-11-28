@@ -234,15 +234,20 @@ public sealed class Graphics
     }
 
     /// <summary>Submits a mesh with transparency from zero (opaque) to one (invisible and no shadow).</summary>
-    /// <remarks>Requires a finite value in [0,1]. Visible opacity is one minus transparency; the same value controls shadow transmission. Captures draw state now for rendering at frame end. Up to eight transparent depths are retained per light ray. Submitted resources remain alive until rendering completes. More than eight active lights of any type, 32 shadow projections per frame, or exhausted GPU descriptor capacity produces an exception; earlier queued draws remain valid.</remarks>
-    public void DrawMesh(Mesh mesh, Material material, Transform transform, float transparency)
+    /// <remarks>Optional instanceId identifies this draw in open raycasts; zero is untagged. Requires a finite transparency in [0,1]. Visible opacity is one minus transparency; the same value controls shadow transmission. Captures draw state now for rendering at frame end. Up to eight transparent depths are retained per light ray. Submitted resources remain alive until rendering completes. More than eight active lights of any type, 32 shadow projections per frame, or exhausted GPU descriptor capacity produces an exception; earlier queued draws remain valid.</remarks>
+    public void DrawMesh(Mesh mesh, Material material, Transform transform, float transparency = 0, ulong instanceId = 0)
     {
         ArgumentNullException.ThrowIfNull(mesh);
         ArgumentNullException.ThrowIfNull(material);
         EnsureValid();
-        NativeMethods.Check(NativeMethods.oxide_graphics_draw_mesh_with_transparency(
-            _handle, mesh.Handle, material.Handle, transform, transparency));
+        NativeMethods.Check(NativeMethods.oxide_graphics_draw_mesh_instance(
+            _handle, mesh.Handle, material.Handle, transform, transparency, instanceId));
+        Oxide.Collision.DrawnMeshes.Record(mesh);
     }
+
+    /// <summary>Submits a mesh with the specified transparency and no application instance tag.</summary>
+    public void DrawMesh(Mesh mesh, Material material, Transform transform, float transparency)
+        => DrawMesh(mesh,material,transform,transparency,instanceId:0);
 
     /// <summary>Submits a mesh with opaque rendering and shadows; captures draw state now for rendering at frame end.</summary>
     public void DrawMesh(Mesh mesh, Material material, Transform transform)
@@ -253,7 +258,8 @@ public sealed class Graphics
 
         EnsureValid();
 
-        NativeMethods.Check(NativeMethods.oxide_graphics_draw_mesh(_handle, mesh.Handle,
-                                                                   material.Handle, transform));
+        NativeMethods.Check(NativeMethods.oxide_graphics_draw_mesh_instance(_handle, mesh.Handle,
+            material.Handle, transform, 0, 0));
+        Oxide.Collision.DrawnMeshes.Record(mesh);
     }
 }

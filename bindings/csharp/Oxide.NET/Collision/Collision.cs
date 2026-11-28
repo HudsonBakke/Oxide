@@ -34,4 +34,12 @@ public static class Collision
             origin, direction, maxDistance, out RayHit hit, out byte found));
         return found != 0 ? hit : null;
     }
+    /// <summary>Returns the closest mesh instance submitted in the last completed draw frame, or null.</summary>
+    /// <remarks>Call on the game thread. Before the first draw and after shutdown the world is empty. Uses captured geometry/transforms, including off-camera and transparent DrawMesh submissions; 2D and camera-surface quads are excluded. InstanceId identifies objects that share a mesh. Ray validation and distance units match the per-mesh overload.</remarks>
+    public static WorldRayHit? Raycast(Vec3 origin, Vec3 direction, float maxDistance = float.PositiveInfinity)
+    {
+        NativeMethods.Check(NativeMethods.oxide_collision_raycast_world(origin,direction,maxDistance,
+            out NativeWorldRayHit hit,out byte found));
+        return found != 0 ? new WorldRayHit(hit,DrawnMeshes.Resolve(hit.SourceMesh)) : null;
+    }
 }
