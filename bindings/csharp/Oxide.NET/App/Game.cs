@@ -188,7 +188,7 @@ public abstract class Game : IDisposable
         }
     }
 
-    /// <summary>Marks the game disposed and invokes the disposal hook; override Dispose(bool) to release game-owned resources.</summary>
+    /// <summary>Framework lifetime boundary used by generated startup code. Engine assets are managed automatically.</summary>
     public void Dispose()
     {
         if (_disposed)
@@ -196,15 +196,10 @@ public abstract class Game : IDisposable
             return;
         }
 
-        Dispose(true);
-
         _disposed = true;
 
         GC.SuppressFinalize(this);
     }
-
-    /// <summary>Marks the game disposed and invokes the disposal hook; override Dispose(bool) to release game-owned resources.</summary>
-    protected virtual void Dispose(bool disposing) {}
 
     private void OnInitialize(IntPtr userData)
     {

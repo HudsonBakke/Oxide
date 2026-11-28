@@ -22,7 +22,7 @@ internal sealed class AudioHandle : ResourceSafeHandle
     private readonly ResourceKind kind;
     internal AudioHandle(ulong value, ResourceKind kind) : base(IntPtr.Zero,true) { this.kind=kind; SetHandle(unchecked((IntPtr)(long)value)); }
     public override bool IsInvalid => handle==IntPtr.Zero;
-    protected override bool ReleaseHandle() => (kind switch {
+    protected override bool ReleaseNativeHandle() => (kind switch {
         ResourceKind.Clip => AudioNative.oxide_audio_destroy(unchecked((ulong)handle.ToInt64())),
         ResourceKind.Settings => AudioNative.oxide_audio_settings_destroy(unchecked((ulong)handle.ToInt64())),
         ResourceKind.Source => AudioNative.oxide_audio_source_destroy(unchecked((ulong)handle.ToInt64())),

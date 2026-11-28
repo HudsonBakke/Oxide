@@ -8,6 +8,13 @@ namespace Oxide.Native;
 
 internal static class NativeMethods
 {
+    [DllImport("oxide", CallingConvention=CallingConvention.Cdecl)]
+    internal static extern OxideStatus oxide_mesh_memory_usage(MeshSafeHandle value, out ulong bytes);
+    [DllImport("oxide", CallingConvention=CallingConvention.Cdecl)]
+    internal static extern OxideStatus oxide_texture_memory_usage(TextureSafeHandle value, out ulong bytes);
+    [DllImport("oxide", CallingConvention=CallingConvention.Cdecl)]
+    internal static extern OxideStatus oxide_material_memory_usage(MaterialSafeHandle value, out ulong bytes);
+
     [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
     internal static extern OxideStatus oxide_graphics_draw_2d_with_options(NativeGraphicsHandle graphics, TextureSafeHandle texture, Rect target, NativeDraw2DOptions options);
     [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]

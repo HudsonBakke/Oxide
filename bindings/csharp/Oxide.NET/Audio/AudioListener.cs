@@ -3,7 +3,7 @@ using Oxide.Native;
 namespace Oxide.Audio;
 
 /// <summary>Independent audio viewpoint; initially at the origin facing -Z, with +Y up.</summary>
-public sealed class AudioListener : IDisposable
+public sealed class AudioListener
 {
     private readonly AudioHandle handle;
     private AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsDisposed || handle.IsClosed || handle.IsInvalid,this); return handle; } }
@@ -20,5 +20,5 @@ public sealed class AudioListener : IDisposable
     /// <summary>Normalizes and orthogonalizes nonzero, nonparallel forward/up vectors.</summary>
     public void SetOrientation(Vec3 direction,Vec3 up) => NativeMethods.Check(AudioNative.oxide_audio_listener_set_orientation(Handle,direction,up));
     /// <summary>Releases this handle; an activated listener retains its last native state.</summary>
-    public void Dispose() => handle.Dispose();
+    internal void Dispose() => handle.Dispose();
 }

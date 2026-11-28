@@ -4,8 +4,8 @@ using Oxide.Native;
 namespace Oxide.Graphics;
 
 /// <summary>Surface settings for base color, metallicity, roughness, emission, and tangent-space normal mapping.</summary>
-/// <remarks>Dispose releases this native handle explicitly; a SafeHandle finalizer remains as a fallback. Native failures raise OxideException.</remarks>
-public sealed class Material : IContentAsset, IDisposable
+/// <remarks>Native lifetime is managed automatically. Ordinary variables and fields require no cleanup code. Native failures raise OxideException.</remarks>
+public sealed class Material : IContentAsset
 {
     private readonly MaterialSafeHandle _handle;
 
@@ -36,7 +36,7 @@ public sealed class Material : IContentAsset, IDisposable
             return _handle;
         }
     }
-    /// <summary>Returns an independently owned handle to the base-color texture; dispose the returned handle when done.</summary>
+    /// <summary>Returns an independently owned handle to the base-color texture; its lifetime is managed automatically.</summary>
     public Texture BaseTexture
     {
         get {
@@ -46,7 +46,7 @@ public sealed class Material : IContentAsset, IDisposable
             return new Texture(handle);
         }
     }
-    /// <summary>Tangent-space normal map; the getter returns an independently owned handle to dispose when done. RGB encodes a direction from -1 to 1.</summary>
+    /// <summary>Tangent-space normal map; the getter returns an independently owned, automatically managed texture. RGB encodes a direction from -1 to 1.</summary>
     public Texture NormalTexture
     {
         get {
@@ -58,6 +58,7 @@ public sealed class Material : IContentAsset, IDisposable
             ArgumentNullException.ThrowIfNull(value);
             NativeMethods.Check(NativeMethods.oxide_material_set_normal_texture(Handle,
                                                                                 value.Handle));
+            _handle.RefreshMemory();
         }
     }
     /// <summary>Finite multiplier applied to the normal map's XY components; zero disables perturbation.</summary>
@@ -130,5 +131,5 @@ public sealed class Material : IContentAsset, IDisposable
         return new Material(handle);
     }
     /// <summary>Releases this material and its texture ownership; other owners and queued draws remain valid. Repeated disposal is safe.</summary>
-    public void Dispose() => _handle.Dispose();
+    internal void Dispose() => _handle.Dispose();
 }

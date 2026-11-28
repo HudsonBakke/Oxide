@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Oxide.Content;
 using Oxide.Graphics;
@@ -13,21 +14,31 @@ internal static class ResourceChecks
         try { action(); throw new Exception("Disposed resource remained usable"); }
         catch(ObjectDisposedException) { }
     }
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference Owner, ulong Token) TemporaryTexture()
+    {
+        var texture=Texture.FromRgba(128,128,new byte[128*128*4]);
+        var safe=(SafeHandle)typeof(Texture).GetField("_handle",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(texture)!;
+        return (new WeakReference(texture),unchecked((ulong)safe.DangerousGetHandle().ToInt64()));
+    }
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference TemporaryOwner(Func<object> factory) => new(factory());
+
     internal static void Run()
     {
-        using var texture=Texture.Solid(Color.White);
-        using var material=new Material(texture);
-        texture.Dispose();texture.Dispose();Closed(()=>_=texture.Width);
-        using var alias=material.BaseTexture;
+        var texture=Texture.Solid(Color.White);
+        var material=new Material(texture);
+        ResourceTestCleanup.Close(texture);ResourceTestCleanup.Close(texture);Closed(()=>_=texture.Width);
+        var alias=material.BaseTexture;
         if(alias.Width!=1) throw new Exception("Material lost its independently owned texture");
-        material.Dispose();material.Dispose();Closed(()=>_=material.Roughness);
+        ResourceTestCleanup.Close(material);ResourceTestCleanup.Close(material);Closed(()=>_=material.Roughness);
         if(alias.Height!=1) throw new Exception("Texture alias died with its material");
-        using var content=new ContentManager();
-        using var mesh=content.Load<Mesh>("assets/blender_cube.glb");
-        content.Dispose();content.Dispose();Closed(()=>_=content.CacheDirectory);
+        var content=new ContentManager();
+        var mesh=content.Load<Mesh>("assets/blender_cube.glb");
+        ResourceTestCleanup.Close(content);ResourceTestCleanup.Close(content);Closed(()=>_=content.CacheDirectory);
         if(mesh.VertexCount==0) throw new Exception("Loader disposal invalidated loaded mesh");
-        using var camera=new Camera();camera.Dispose();camera.Dispose();Closed(()=>_=camera.Position);
-        mesh.Dispose();mesh.Dispose();Closed(()=>_=mesh.VertexCount);
+        var camera=new Camera();ResourceTestCleanup.Close(camera);ResourceTestCleanup.Close(camera);Closed(()=>_=camera.Position);
+        ResourceTestCleanup.Close(mesh);ResourceTestCleanup.Close(mesh);Closed(()=>_=mesh.VertexCount);
         var native=typeof(Mesh).Assembly.GetType("Oxide.Native.NativeMethods")!;
         foreach(var method in native.GetMethods(BindingFlags.Static|BindingFlags.NonPublic))
         {
@@ -49,10 +60,10 @@ internal static class ResourceChecks
         try
         {
             safe.DangerousAddRef(ref added);
-            pinned.Dispose();Closed(()=>_=pinned.Width);
+            ResourceTestCleanup.Close(pinned);Closed(()=>_=pinned.Width);
             if(RawWidth(token,out var width)!=0 || width!=1) throw new Exception("Pinned native storage was released early");
         }
-        finally { if(added) safe.DangerousRelease(); pinned.Dispose(); }
+        finally { if(added) safe.DangerousRelease(); ResourceTestCleanup.Close(pinned); }
         if(RawWidth(token,out _)!=1) throw new Exception("Disposed native storage survived its last pin");
         var audioNative=typeof(Mesh).Assembly.GetType("Oxide.Audio.AudioNative")!;
         foreach(var method in audioNative.GetMethods(BindingFlags.Static|BindingFlags.NonPublic))
@@ -62,7 +73,23 @@ internal static class ResourceChecks
         {
             var value=Texture.Solid(Color.White);
             var reader=Task.Run(()=> {for(int i=0;i<200;i++){try{_=value.Width;}catch(ObjectDisposedException){return;}}});
-            value.Dispose();reader.GetAwaiter().GetResult();
+            ResourceTestCleanup.Close(value);reader.GetAwaiter().GetResult();
+        }
+        foreach(var type in new[] {typeof(Mesh),typeof(Material),typeof(Texture),typeof(Camera),typeof(ContentManager),typeof(Oxide.Audio.Audio),typeof(Oxide.Audio.AudioSettings),typeof(Oxide.Audio.AudioSource),typeof(Oxide.Audio.AudioListener)})
+            if(typeof(IDisposable).IsAssignableFrom(type) || type.GetMethod("Dispose",BindingFlags.Public|BindingFlags.Instance) is not null)
+                throw new Exception($"Manual cleanup leaked into {type.Name}'s public API");
+        foreach(var factory in new Func<object>[] {()=>new Camera(),()=>new ContentManager(),()=>Material.Solid(Color.White),()=>new ContentManager().Load<Mesh>("assets/blender_cube.glb")})
+        {
+            var owner=TemporaryOwner(factory);
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            if(owner.IsAlive) throw new Exception("Unreachable resource owner stayed alive");
+        }
+        for(int i=0;i<16;i++)
+        {
+            var temporary=TemporaryTexture();
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            if(temporary.Owner.IsAlive || RawWidth(temporary.Token,out _)!=1)
+                throw new Exception("Ordinary locals did not release native data automatically");
         }
         Console.WriteLine("Resource ownership and disposal checks passed");
     }

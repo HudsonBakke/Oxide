@@ -4,11 +4,16 @@ namespace Oxide.Audio;
 
 /// <summary>Immutable decoded mono sound, loaded from WAV/MP3 or normalized samples.</summary>
 /// <remarks>Content loading averages multichannel input to mono. Active sources retain samples after this wrapper is disposed.</remarks>
-public sealed class Audio : IContentAsset, IDisposable
+public sealed class Audio : IContentAsset
 {
     private readonly AudioHandle handle;
     internal AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsDisposed || handle.IsClosed || handle.IsInvalid,this); return handle; } }
-    internal Audio(ulong value) { handle=new(value,ResourceKind.Clip); }
+    internal Audio(ulong value)
+    {
+        handle=new(value,ResourceKind.Clip);
+        NativeMethods.Check(AudioNative.oxide_audio_metadata(handle,out _,out ulong count,out _));
+        handle.ReportMemory(count*4);
+    }
     /// <summary>Copies nonempty finite mono samples in [-1,1], at 8000..192000 Hz; maximum 64 million samples.</summary>
     public static Audio FromSamples(float[] samples, uint sampleRate=48000)
     {
@@ -23,5 +28,5 @@ public sealed class Audio : IContentAsset, IDisposable
     /// <summary>Clip duration before pitch changes or looping.</summary>
     public TimeSpan Duration { get { NativeMethods.Check(AudioNative.oxide_audio_metadata(Handle,out _,out _,out double seconds)); return TimeSpan.FromSeconds(seconds); } }
     /// <summary>Releases this asset handle; active sources retain their samples.</summary>
-    public void Dispose() => handle.Dispose();
+    internal void Dispose() => handle.Dispose();
 }

@@ -18,7 +18,7 @@ internal sealed class CameraSafeHandle : ResourceSafeHandle
         Value = unchecked((ulong)handle.ToInt64()),
     };
 
-    protected override bool ReleaseHandle()
+    protected override bool ReleaseNativeHandle()
     {
         OxideStatus status = NativeMethods.oxide_camera_destroy(NativeHandle);
 

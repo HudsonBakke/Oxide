@@ -8,8 +8,8 @@ using Oxide.Native;
 namespace Oxide.Content;
 
 /// <summary>Loads source assets and reuses disposable compiled caches, rebuilding them when source dependencies change.</summary>
-/// <remarks>Dispose releases this native handle explicitly; a SafeHandle finalizer remains as a fallback. Native failures raise OxideException.</remarks>
-public sealed class ContentManager : IDisposable
+/// <remarks>Native lifetime is managed automatically. Ordinary variables and fields require no cleanup code. Native failures raise OxideException.</remarks>
+public sealed class ContentManager
 {
     private readonly ContentManagerSafeHandle _handle;
 
@@ -191,5 +191,5 @@ public sealed class ContentManager : IDisposable
         }
     }
     /// <summary>Releases the loader; previously loaded assets and disk caches remain valid. Repeated disposal is safe.</summary>
-    public void Dispose() => _handle.Dispose();
+    internal void Dispose() => _handle.Dispose();
 }

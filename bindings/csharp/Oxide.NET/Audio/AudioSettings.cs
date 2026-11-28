@@ -3,7 +3,7 @@ namespace Oxide.Audio;
 
 /// <summary>Shared live playback controls. Sources retain native settings independently of this wrapper.</summary>
 /// <remarks>Changes affect all sources using this instance. Dispose releases this handle, without invalidating active sources.</remarks>
-public sealed class AudioSettings : IDisposable
+public sealed class AudioSettings
 {
     private readonly AudioHandle handle;
     internal AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsDisposed || handle.IsClosed || handle.IsInvalid,this); return handle; } }
@@ -33,5 +33,5 @@ public sealed class AudioSettings : IDisposable
     /// <summary>Changes both distance bounds atomically; requires 0 &lt; reference &lt; maximum.</summary>
     public void SetDistanceRange(float reference, float maximum) => NativeMethods.Check(AudioNative.oxide_audio_settings_set_distance_range(Handle,reference,maximum));
     /// <summary>Releases this handle; sources retain their shared settings.</summary>
-    public void Dispose() => handle.Dispose();
+    internal void Dispose() => handle.Dispose();
 }

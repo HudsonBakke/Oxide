@@ -5,6 +5,13 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from contextlib import contextmanager
+
+@contextmanager
+def owned(value):
+    try: yield value
+    finally: value._close()
+
 import wave
 from oxide import Audio, AudioSettings, AudioListener, AudioSource, AudioError, ContentManager, ContentError, InvalidArgumentError, Vec3
 from oxide.audio import _SettingsValues
@@ -12,7 +19,7 @@ from oxide import _native
 
 class AudioBindingsTests(unittest.TestCase):
     def test_samples_metadata_and_closed_handles(self):
-        with Audio.from_samples([0.0,0.5,-1.0],24000) as clip:
+        with owned(Audio.from_samples([0.0,0.5,-1.0],24000)) as clip:
             self.assertEqual(clip.sample_count,3)
             self.assertEqual(clip.sample_rate,24000)
             self.assertAlmostEqual(clip.duration,3/24000)
@@ -24,7 +31,7 @@ class AudioBindingsTests(unittest.TestCase):
 
     def test_live_settings_layout_validation_and_atomic_constructor(self):
         self.assertEqual(ctypes.sizeof(_SettingsValues),36)
-        with AudioSettings(volume=0.5,looping=True,reference_distance=10,max_distance=20) as settings:
+        with owned(AudioSettings(volume=0.5,looping=True,reference_distance=10,max_distance=20)) as settings:
             self.assertEqual(settings.volume,0.5)
             self.assertTrue(settings.looping)
             self.assertEqual(settings.reference_distance,10)
@@ -44,7 +51,7 @@ class AudioBindingsTests(unittest.TestCase):
             AudioSettings(unknown=1)
 
     def test_listener_edits_and_invalid_orientation(self):
-        with AudioListener() as listener:
+        with owned(AudioListener()) as listener:
             listener.activate()
             listener.position=Vec3(1,2,3)
             self.assertEqual(listener.position,Vec3(1,2,3))
@@ -63,17 +70,17 @@ class AudioBindingsTests(unittest.TestCase):
                 output.setparams((2,2,44100,0,"NONE","not compressed"))
                 output.writeframes(struct.pack("<hh",16384,0)*100)
             content=ContentManager(str(root/"cache"))
-            with content.load(Audio,wav_path) as clip:
+            with owned(content.load(Audio,wav_path)) as clip:
                 self.assertEqual(clip.sample_count,100)
             cache=next((root/"cache").iterdir())
             modified=cache.stat().st_mtime_ns
-            with content.load(Audio,wav_path) as clip:
+            with owned(content.load(Audio,wav_path)) as clip:
                 self.assertEqual(clip.sample_rate,44100)
             self.assertEqual(cache.stat().st_mtime_ns,modified)
             fixture=Path(__file__).parent/"fixtures"/"tone_mp3.hex"
             mp3_path=root/"tone.mp3"
             mp3_path.write_bytes(bytes.fromhex(fixture.read_text()))
-            with content.load(Audio,mp3_path) as clip:
+            with owned(content.load(Audio,mp3_path)) as clip:
                 self.assertGreater(clip.duration,0.15)
             with self.assertRaises(ContentError):
                 content.load(Audio,wav_path,"track")

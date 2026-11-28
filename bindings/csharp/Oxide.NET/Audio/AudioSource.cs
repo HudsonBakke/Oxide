@@ -14,7 +14,7 @@ public enum PlaybackState
 }
 /// <summary>A positional emitter with one playback; create multiple sources to overlap sounds.</summary>
 /// <remarks>Output opens lazily at construction. No geometry or occlusion is processed automatically.</remarks>
-public sealed class AudioSource : IDisposable
+public sealed class AudioSource
 {
     private readonly AudioHandle handle;
     private AudioSettings settings;
@@ -39,10 +39,10 @@ public sealed class AudioSource : IDisposable
     /// <summary>Current playback state; reports output failures through OxideException.</summary>
     public PlaybackState State { get { NativeMethods.Check(AudioNative.oxide_audio_source_get_state(Handle,out uint value)); return (PlaybackState)value; } }
     /// <summary>Replaces the current sound with omnidirectional, distance-attenuated playback.</summary>
-    public void Play(Audio audio) { ArgumentNullException.ThrowIfNull(audio); NativeMethods.Check(AudioNative.oxide_audio_source_play(Handle,audio.Handle)); }
+    public void Play(Audio audio) { ArgumentNullException.ThrowIfNull(audio); NativeMethods.Check(AudioNative.oxide_audio_source_play(Handle,audio.Handle)); handle.ReportMemory(audio.SampleCount*4); }
     /// <summary>Replaces the current sound with cone emission; angles are half-angles, and distance attenuation also applies.</summary>
     public void PlayDirectional(Audio audio,Angle innerHalfAngle,Angle outerHalfAngle,float outerVolume=0)
-    { ArgumentNullException.ThrowIfNull(audio); NativeMethods.Check(AudioNative.oxide_audio_source_play_directional(Handle,audio.Handle,innerHalfAngle,outerHalfAngle,outerVolume)); }
+    { ArgumentNullException.ThrowIfNull(audio); NativeMethods.Check(AudioNative.oxide_audio_source_play_directional(Handle,audio.Handle,innerHalfAngle,outerHalfAngle,outerVolume)); handle.ReportMemory(audio.SampleCount*4); }
     /// <summary>Changes the emission cone without restarting; requires 0 &lt;= inner &lt;= outer &lt;= 180 degrees and outerVolume in [0,1].</summary>
     public void SetCone(Angle innerHalfAngle,Angle outerHalfAngle,float outerVolume=0) => NativeMethods.Check(AudioNative.oxide_audio_source_set_cone(Handle,innerHalfAngle,outerHalfAngle,outerVolume));
     /// <summary>Pauses a playing sound at its cursor; otherwise does nothing.</summary>
@@ -50,7 +50,7 @@ public sealed class AudioSource : IDisposable
     /// <summary>Resumes a paused sound; otherwise does nothing.</summary>
     public void Resume() => NativeMethods.Check(AudioNative.oxide_audio_source_resume(Handle));
     /// <summary>Stops playback and releases its clip.</summary>
-    public void Stop() => NativeMethods.Check(AudioNative.oxide_audio_source_stop(Handle));
+    public void Stop() { NativeMethods.Check(AudioNative.oxide_audio_source_stop(Handle)); handle.ReportMemory(0); }
     /// <summary>Stops this source and releases its native handle.</summary>
-    public void Dispose() => handle.Dispose();
+    internal void Dispose() => handle.Dispose();
 }

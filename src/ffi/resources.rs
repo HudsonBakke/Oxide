@@ -961,3 +961,42 @@ pub(crate) fn with_two_meshes<R>(
 
     Some(operation(first, second))
 }
+
+// Allocation estimate used only by language-runtime memory accounting.
+#[unsafe(no_mangle)]
+pub extern "C" fn oxide_mesh_memory_usage(handle: OxideMeshHandle, result: *mut u64) -> OxideStatus {
+    ffi_boundary(|| {
+        if result.is_null() { set_last_error("result pointer is null"); return OxideStatus::InvalidArgument; }
+        let Some(bytes) = with_mesh(handle, |value| value.estimated_memory_size() as u64) else {
+            set_last_error("mesh handle is invalid"); return OxideStatus::InvalidArgument;
+        };
+        unsafe { *result = bytes; }
+        OxideStatus::Ok
+    })
+}
+
+// Allocation estimate used only by language-runtime memory accounting.
+#[unsafe(no_mangle)]
+pub extern "C" fn oxide_texture_memory_usage(handle: OxideTextureHandle, result: *mut u64) -> OxideStatus {
+    ffi_boundary(|| {
+        if result.is_null() { set_last_error("result pointer is null"); return OxideStatus::InvalidArgument; }
+        let Some(bytes) = with_texture(handle, |value| value.estimated_memory_size() as u64) else {
+            set_last_error("texture handle is invalid"); return OxideStatus::InvalidArgument;
+        };
+        unsafe { *result = bytes; }
+        OxideStatus::Ok
+    })
+}
+
+// Allocation estimate used only by language-runtime memory accounting.
+#[unsafe(no_mangle)]
+pub extern "C" fn oxide_material_memory_usage(handle: OxideMaterialHandle, result: *mut u64) -> OxideStatus {
+    ffi_boundary(|| {
+        if result.is_null() { set_last_error("result pointer is null"); return OxideStatus::InvalidArgument; }
+        let Some(bytes) = with_material(handle, |value| value.estimated_memory_size() as u64) else {
+            set_last_error("material handle is invalid"); return OxideStatus::InvalidArgument;
+        };
+        unsafe { *result = bytes; }
+        OxideStatus::Ok
+    })
+}

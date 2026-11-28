@@ -18,7 +18,7 @@ internal sealed class ContentManagerSafeHandle : ResourceSafeHandle
         Value = unchecked((ulong)handle.ToInt64()),
     };
 
-    protected override bool ReleaseHandle()
+    protected override bool ReleaseNativeHandle()
     {
         OxideStatus status = NativeMethods.oxide_content_manager_destroy(NativeHandle);
 

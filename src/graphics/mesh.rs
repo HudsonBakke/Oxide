@@ -252,6 +252,15 @@ impl Mesh {
         self.indices.len()
     }
 
+    pub(crate) fn estimated_memory_size(&self) -> usize {
+        // Include an allowance for the lazily built BVH so collision-only meshes
+        // cannot acquire a large invisible allocation after their wrapper is made.
+        std::mem::size_of::<Self>()
+            .saturating_add(self.vertices.capacity().saturating_mul(std::mem::size_of::<Vertex>()))
+            .saturating_add(self.indices.capacity().saturating_mul(4))
+            .saturating_add((self.indices.len() / 3).saturating_mul(96))
+    }
+
     pub(crate) fn collision_cache(&self) -> &crate::collision::cache::MeshCollisionCache {
         &self.collision_cache
     }

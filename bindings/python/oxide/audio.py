@@ -123,18 +123,10 @@ class _Resource:
             raise RuntimeError("audio resource is closed")
         return self._handle
 
-    def close(self):
+    def _close(self):
         """Releases this handle; safe to call repeatedly. Active sources retain their data."""
         self._finalizer()
 
-    def __enter__(self):
-        """Keeps the resource open for the context block."""
-        self._value()
-        return self
-
-    def __exit__(self, *args):
-        """Releases this handle on leaving the context block."""
-        self.close()
 
 class Audio(_Resource):
     """Immutable mono samples loaded as WAV/MP3 through ContentManager; playback retains data.

@@ -478,7 +478,7 @@ class DirectionalLight(LightSource):
 class Camera(_OwnedResource):
     """Perspective camera looking along local -Z with +Y up at its default orientation.
 
-    Use close() or a with block for explicit release; collection remains a fallback."""
+    Native lifetime is managed automatically; ordinary variables and fields need no cleanup code."""
 
     _destroy_function = _native.lib.oxide_camera_destroy
 

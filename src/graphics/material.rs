@@ -24,6 +24,10 @@ pub struct Material {
 }
 
 impl Material {
+    pub(crate) fn estimated_memory_size(&self) -> usize {
+        std::mem::size_of::<Self>().saturating_add(self.base_texture.estimated_memory_size())
+            .saturating_add(self.normal_texture.estimated_memory_size())
+    }
     /// Creates a material using a base-color texture, metallic factor zero, roughness one, and no emission.
     pub fn new(base_texture: Texture) -> Self {
         Self {

@@ -11,7 +11,7 @@ internal sealed class Menus : Game
     private readonly Mesh mesh = LoadMesh();
     private static Mesh LoadMesh()
     {
-        using var content = new ContentManager();
+        var content = new ContentManager();
         return content.Load<Mesh>("assets/blender_cube.glb");
     }
     private readonly Material material = Material.Solid(new Color(0.1f,0.4f,0.8f));
@@ -22,11 +22,6 @@ internal sealed class Menus : Game
     private int selected, exposure = 1;
     private bool paused, flipped, clipped = true;
     private float angle;
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing) { camera.Dispose(); material.Dispose(); mesh.Dispose(); atlas.Dispose(); white.Dispose(); }
-        base.Dispose(disposing);
-    }
     private static Rect Button(int i) => new(40,130+i*68,260,52);
     private void Activate()
     {

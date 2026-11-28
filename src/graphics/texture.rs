@@ -108,6 +108,11 @@ impl Texture {
         self.height
     }
 
+    pub(crate) fn estimated_memory_size(&self) -> usize {
+        std::mem::size_of::<Self>().saturating_add(self.pixels.capacity())
+            .saturating_add(self.hdr_pixels.as_ref().map_or(0, |p| p.capacity().saturating_mul(4)))
+    }
+
     pub(crate) fn lifetime(&self) -> Weak<()> {
         Arc::downgrade(&self.lifetime)
     }

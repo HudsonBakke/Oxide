@@ -3,11 +3,11 @@ using Oxide.Content;
 using Oxide.Math;
 using Clip = Oxide.Audio.Audio;
 
-using Clip audio = args.Length>0 ? new ContentManager().Load<Clip>(args[0])
+Clip audio = args.Length>0 ? new ContentManager().Load<Clip>(args[0])
     : Clip.FromSamples(Enumerable.Range(0,48000).Select(i=>(float)System.Math.Sin(System.Math.Tau*440*i/48000)*0.15f).ToArray());
-using AudioListener listener=new(); listener.Activate();
-using AudioSettings settings=new() { Looping=true };settings.SetDistanceRange(1,20);
-using AudioSource source=new(new Vec3(0,0,-2),settings,new Vec3(0,0,1));source.Play(audio);
+AudioListener listener=new(); listener.Activate();
+AudioSettings settings=new() { Looping=true };settings.SetDistanceRange(1,20);
+AudioSource source=new(new Vec3(0,0,-2),settings,new Vec3(0,0,1));source.Play(audio);
 Console.WriteLine("Headphones: moving source. First 5 seconds omni, then a rotating cone. Live low-pass and modulation follow.");
 for(int frame=0;frame<200;frame++)
 {
