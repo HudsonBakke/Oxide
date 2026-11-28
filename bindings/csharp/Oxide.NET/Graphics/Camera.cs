@@ -4,8 +4,8 @@ using Oxide.Math;
 namespace Oxide.Graphics;
 
 /// <summary>Perspective camera looking along local -Z with +Y up at its default orientation.</summary>
-/// <remarks>Owns a native handle released by a SafeHandle finalizer. Native failures raise OxideException.</remarks>
-public sealed class Camera
+/// <remarks>Dispose releases this native handle explicitly; a SafeHandle finalizer remains as a fallback. Native failures raise OxideException.</remarks>
+public sealed class Camera : IDisposable
 {
     private readonly CameraSafeHandle _handle;
 
@@ -17,7 +17,7 @@ public sealed class Camera
         _handle = new CameraSafeHandle(handle);
     }
 
-    internal NativeCameraHandle Handle
+    internal CameraSafeHandle Handle
     {
         get {
             if (_handle.IsInvalid || _handle.IsClosed)
@@ -25,7 +25,7 @@ public sealed class Camera
                 throw new ObjectDisposedException(nameof(Camera));
             }
 
-            return _handle.NativeHandle;
+            return _handle;
         }
     }
     /// <summary>Position in world space.</summary>
@@ -126,4 +126,6 @@ public sealed class Camera
     {
         NativeMethods.Check(NativeMethods.oxide_camera_rotate_roll_by(Handle, angle));
     }
+    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    public void Dispose() => _handle.Dispose();
 }

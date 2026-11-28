@@ -127,17 +127,20 @@ public sealed class Graphics
     /// <summary>Sets ambient lighting, image-based lighting, and the independent visible background.</summary>
     public void SetEnvironment(Environment environment)
     {
+        EnsureValid();
+        ArgumentNullException.ThrowIfNull(environment);
         NativeMethods.Check(NativeMethods.oxide_graphics_set_environment_explicit(
             _handle, environment.AmbientColor, environment.AmbientIntensity,
-            environment.EnvironmentTexture?.Handle ?? default,
+            environment.EnvironmentTexture?.Handle ?? TextureSafeHandle.Null,
             environment.EnvironmentTexture is not null, environment.EnvironmentIntensity,
-            environment.BackgroundTexture?.Handle ?? default,
+            environment.BackgroundTexture?.Handle ?? TextureSafeHandle.Null,
             environment.BackgroundTexture is not null, environment.BackgroundColor));
     }
 
     /// <summary>Removes environment lighting and its background settings.</summary>
     public void ClearEnvironment()
     {
+        EnsureValid();
         NativeMethods.Check(NativeMethods.oxide_graphics_clear_environment(_handle));
     }
 

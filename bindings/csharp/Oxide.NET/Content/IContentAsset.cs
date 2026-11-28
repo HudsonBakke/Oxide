@@ -1,5 +1,5 @@
 namespace Oxide.Content;
-/// <summary>Marks engine types supported by ContentManager: Mesh, Material, and Texture.</summary>
-public interface IContentAsset
+/// <summary>Marks engine types supported by ContentManager: Audio, Mesh, Material, and Texture; each owns a disposable handle.</summary>
+public interface IContentAsset : IDisposable
 {
 }

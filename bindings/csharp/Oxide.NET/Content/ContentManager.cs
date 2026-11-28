@@ -8,8 +8,8 @@ using Oxide.Native;
 namespace Oxide.Content;
 
 /// <summary>Loads source assets and reuses disposable compiled caches, rebuilding them when source dependencies change.</summary>
-/// <remarks>Owns a native handle released by a SafeHandle finalizer. Native failures raise OxideException.</remarks>
-public sealed class ContentManager
+/// <remarks>Dispose releases this native handle explicitly; a SafeHandle finalizer remains as a fallback. Native failures raise OxideException.</remarks>
+public sealed class ContentManager : IDisposable
 {
     private readonly ContentManagerSafeHandle _handle;
 
@@ -64,7 +64,7 @@ public sealed class ContentManager
         }
     }
 
-    internal NativeContentManagerHandle Handle
+    internal ContentManagerSafeHandle Handle
     {
         get {
             if (_handle.IsInvalid || _handle.IsClosed)
@@ -72,7 +72,7 @@ public sealed class ContentManager
                 throw new ObjectDisposedException(nameof(ContentManager));
             }
 
-            return _handle.NativeHandle;
+            return _handle;
         }
     }
     /// <summary>Loads Audio, Mesh, Material, or Texture from a source path, optionally selecting a named glTF subobject.</summary>
@@ -190,4 +190,6 @@ public sealed class ContentManager
             Marshal.FreeCoTaskMem(nativePath);
         }
     }
+    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    public void Dispose() => _handle.Dispose();
 }

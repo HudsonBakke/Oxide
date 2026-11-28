@@ -29,6 +29,7 @@ fn next_mesh_id() -> MeshId {
 pub struct Mesh {
     id: MeshId,
     lifetime: Arc<()>,
+    collision_cache: crate::collision::cache::MeshCollisionCache,
 
     vertex_generation: u64,
     index_generation: u64,
@@ -151,6 +152,7 @@ impl Mesh {
         Self {
             id: next_mesh_id(),
             lifetime: Arc::new(()),
+            collision_cache: Default::default(),
 
             vertex_generation: 0,
             index_generation: 0,
@@ -200,6 +202,7 @@ impl Mesh {
 
     /// Regenerates tangents from positions, normals, and UVs after geometry changes.
     pub fn recalculate_tangents(&mut self) {
+        self.collision_cache.invalidate();
         for vertex in &mut self.vertices {
             vertex.tangent = Vec4::new(0.0, 0.0, 0.0, 1.0);
         }
@@ -221,6 +224,7 @@ impl Mesh {
     ///
     /// Requesting mutable access marks the mesh geometry as changed.
     pub fn vertices_mut(&mut self) -> &mut [Vertex] {
+        self.collision_cache.invalidate();
         self.vertex_generation = self.vertex_generation.wrapping_add(1);
 
         &mut self.vertices
@@ -230,6 +234,7 @@ impl Mesh {
     ///
     /// Requesting mutable access marks the mesh geometry as changed.
     pub fn indices_mut(&mut self) -> &mut [u32] {
+        self.collision_cache.invalidate();
         self.index_generation = self.index_generation.wrapping_add(1);
 
         &mut self.indices
@@ -243,6 +248,10 @@ impl Mesh {
     /// Number of vertex indices; each group of three describes a triangle.
     pub fn index_count(&self) -> usize {
         self.indices.len()
+    }
+
+    pub(crate) fn collision_cache(&self) -> &crate::collision::cache::MeshCollisionCache {
+        &self.collision_cache
     }
 
     pub(crate) fn lifetime(&self) -> Weak<()> {
@@ -364,6 +373,7 @@ impl Clone for Mesh {
         Self {
             id: next_mesh_id(),
             lifetime: Arc::new(()),
+            collision_cache: Default::default(),
 
             vertex_generation: 0,
             index_generation: 0,

@@ -6,7 +6,7 @@ namespace Oxide.Audio;
 public sealed class AudioListener : IDisposable
 {
     private readonly AudioHandle handle;
-    private ulong Handle => handle.Value;
+    private AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsClosed || handle.IsInvalid,this); return handle; } }
     /// <summary>Creates a listener without activating it or opening an output device.</summary>
     public AudioListener() { NativeMethods.Check(AudioNative.oxide_audio_listener_create(out ulong value)); handle=new(value,ResourceKind.Listener); }
     /// <summary>Selects this listener; later edits apply live. Selection retains native state after disposal.</summary>

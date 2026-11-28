@@ -7,8 +7,8 @@ using Oxide.Native;
 namespace Oxide.Graphics;
 
 /// <summary>Indexed triangle geometry with model-space pivot and attachment orientation; owns a native resource in language bindings.</summary>
-/// <remarks>Owns a native handle released by a SafeHandle finalizer. Native failures raise OxideException.</remarks>
-public sealed class Mesh : IContentAsset
+/// <remarks>Dispose releases this native handle explicitly; a SafeHandle finalizer remains as a fallback. Native failures raise OxideException.</remarks>
+public sealed class Mesh : IContentAsset, IDisposable
 {
     private readonly MeshSafeHandle _handle;
 
@@ -37,7 +37,7 @@ public sealed class Mesh : IContentAsset
         _handle = new MeshSafeHandle(handle);
     }
 
-    internal NativeMeshHandle Handle
+    internal MeshSafeHandle Handle
     {
         get {
             if (_handle.IsInvalid || _handle.IsClosed)
@@ -45,7 +45,7 @@ public sealed class Mesh : IContentAsset
                 throw new ObjectDisposedException(nameof(Mesh));
             }
 
-            return _handle.NativeHandle;
+            return _handle;
         }
     }
     /// <summary>Number of vertices in the mesh.</summary>
@@ -192,4 +192,6 @@ public sealed class Mesh : IContentAsset
                 NativeMethods.oxide_mesh_set_indices(Handle, pointer, (nuint)indices.Length));
         }
     }
+    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    public void Dispose() => _handle.Dispose();
 }

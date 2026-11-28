@@ -4,8 +4,8 @@ using Oxide.Native;
 namespace Oxide.Graphics;
 
 /// <summary>Immutable image resource; load through ContentManager or construct RGBA8/solid-color pixels.</summary>
-/// <remarks>Owns a native handle released by a SafeHandle finalizer. Native failures raise OxideException.</remarks>
-public sealed class Texture : IContentAsset
+/// <remarks>Dispose releases this native handle explicitly; a SafeHandle finalizer remains as a fallback. Native failures raise OxideException.</remarks>
+public sealed class Texture : IContentAsset, IDisposable
 {
     private readonly TextureSafeHandle _handle;
 
@@ -14,7 +14,7 @@ public sealed class Texture : IContentAsset
         _handle = new TextureSafeHandle(handle);
     }
 
-    internal NativeTextureHandle Handle
+    internal TextureSafeHandle Handle
     {
         get {
             if (_handle.IsInvalid || _handle.IsClosed)
@@ -22,7 +22,7 @@ public sealed class Texture : IContentAsset
                 throw new ObjectDisposedException(nameof(Texture));
             }
 
-            return _handle.NativeHandle;
+            return _handle;
         }
     }
     /// <summary>Texture width in pixels.</summary>
@@ -66,4 +66,6 @@ public sealed class Texture : IContentAsset
 
         return new Texture(handle);
     }
+    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    public void Dispose() => _handle.Dispose();
 }

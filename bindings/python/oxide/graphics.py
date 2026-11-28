@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import ctypes
 import math
-import weakref
 
 from . import _native
 from .math import (
@@ -17,7 +16,7 @@ from .math import (
     Vec3,
     Vec2,
 )
-from .content import Material, Mesh, Texture
+from .content import Material, Mesh, Texture, _OwnedResource
 
 
 class Color(ctypes.Structure):
@@ -476,10 +475,12 @@ class DirectionalLight(LightSource):
         super().__setattr__(name, value)
 
 
-class Camera:
+class Camera(_OwnedResource):
     """Perspective camera looking along local -Z with +Y up at its default orientation.
 
-    Native resources are released automatically when their Python owner is collected."""
+    Use close() or a with block for explicit release; collection remains a fallback."""
+
+    _destroy_function = _native.lib.oxide_camera_destroy
 
     def __init__(self) -> None:
         """Creates a camera at the origin with identity rotation, a 60-degree vertical field of view, and clipping distances 0.1 and 1000."""
@@ -487,20 +488,7 @@ class Camera:
 
         _native.check(_native.lib.oxide_camera_create(ctypes.byref(handle)))
 
-        self._handle = handle
-
-        self._finalizer = weakref.finalize(
-            self,
-            Camera._destroy,
-            handle,
-        )
-
-    @staticmethod
-    def _destroy(
-        handle: _native.NativeCameraHandle,
-    ) -> None:
-        # Finalizers must not raise.
-        _native.lib.oxide_camera_destroy(handle)
+        self._attach_handle(handle)
 
     @property
     def position(self) -> Vec3:

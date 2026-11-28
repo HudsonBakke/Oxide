@@ -77,7 +77,7 @@ class _OwnedResource:
         return instance
 
     def _attach_handle(self, handle) -> None:
-        self._handle = handle
+        self._native_handle = handle
         self._finalizer = weakref.finalize(
             self,
             type(self)._destroy,
@@ -91,11 +91,30 @@ class _OwnedResource:
         if destroy is not None:
             destroy(handle)
 
+    @property
+    def _handle(self):
+        if not self._finalizer.alive:
+            raise RuntimeError(f"{type(self).__name__} resource is closed")
+        return self._native_handle
+
+    def close(self) -> None:
+        """Releases this handle once; safe to repeat. Other owners and queued draws remain valid."""
+        self._finalizer()
+
+    def __enter__(self):
+        """Returns this open resource for a context block."""
+        _ = self._handle
+        return self
+
+    def __exit__(self, *args) -> None:
+        """Closes this handle when leaving the block, including on exceptions."""
+        self.close()
+
 
 class Mesh(_OwnedResource):
     """Indexed triangle geometry with model-space pivot and attachment orientation; owns a native resource in language bindings.
 
-    Native resources are released automatically when their Python owner is collected."""
+    Use close() or a with block for explicit release; collection remains a fallback."""
 
     _destroy_function = _native.lib.oxide_mesh_destroy
 
@@ -336,7 +355,7 @@ class Mesh(_OwnedResource):
 class Texture(_OwnedResource):
     """Immutable image resource; load through ContentManager or construct RGBA8/solid-color pixels.
 
-    Native resources are released automatically when their Python owner is collected."""
+    Use close() or a with block for explicit release; collection remains a fallback."""
 
     _destroy_function = _native.lib.oxide_texture_destroy
 
@@ -416,7 +435,7 @@ class Texture(_OwnedResource):
 class Material(_OwnedResource):
     """Surface settings for base color, metallicity, roughness, emission, and tangent-space normal mapping.
 
-    Native resources are released automatically when their Python owner is collected."""
+    Use close() or a with block for explicit release; collection remains a fallback."""
 
     _destroy_function = _native.lib.oxide_material_destroy
 
@@ -574,7 +593,7 @@ ContentType = TypeVar(
 class ContentManager(_OwnedResource):
     """Loads source assets and reuses disposable compiled caches, rebuilding them when source dependencies change.
 
-    Native resources are released automatically when their Python owner is collected.
+    Use close() or a with block for explicit release; collection remains a fallback.
 
     Paths are relative to the working directory. glTF names select nodes for meshes,
     materials for materials, and textures for textures. Cache failures fall back to source import.

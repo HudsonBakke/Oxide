@@ -4,8 +4,8 @@ using Oxide.Native;
 namespace Oxide.Graphics;
 
 /// <summary>Surface settings for base color, metallicity, roughness, emission, and tangent-space normal mapping.</summary>
-/// <remarks>Owns a native handle released by a SafeHandle finalizer. Native failures raise OxideException.</remarks>
-public sealed class Material : IContentAsset
+/// <remarks>Dispose releases this native handle explicitly; a SafeHandle finalizer remains as a fallback. Native failures raise OxideException.</remarks>
+public sealed class Material : IContentAsset, IDisposable
 {
     private readonly MaterialSafeHandle _handle;
 
@@ -25,7 +25,7 @@ public sealed class Material : IContentAsset
         _handle = new MaterialSafeHandle(handle);
     }
 
-    internal NativeMaterialHandle Handle
+    internal MaterialSafeHandle Handle
     {
         get {
             if (_handle.IsInvalid || _handle.IsClosed)
@@ -33,7 +33,7 @@ public sealed class Material : IContentAsset
                 throw new ObjectDisposedException(nameof(Material));
             }
 
-            return _handle.NativeHandle;
+            return _handle;
         }
     }
     /// <summary>Base-color texture sampled by the material.</summary>
@@ -129,4 +129,6 @@ public sealed class Material : IContentAsset
 
         return new Material(handle);
     }
+    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    public void Dispose() => _handle.Dispose();
 }

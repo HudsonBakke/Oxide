@@ -1,57 +1,25 @@
-use std::{cell::RefCell, collections::HashMap, rc::Rc};
-
-use crate::graphics::{Mesh, mesh::MeshId};
-
+use std::{fmt, sync::{Arc, OnceLock}};
+use crate::graphics::Mesh;
 use super::bvh::Bvh;
 
-struct CachedBvh {
-    vertex_generation: u64,
-    index_generation: u64,
-    bvh: Rc<Bvh>,
+// Owned by one immutable mesh geometry version, not by a global/thread cache.
+// Collision callers retain an Arc only for the query. Mutable geometry access
+// drops the mesh's cached tree immediately; dropping the mesh releases it too.
+#[derive(Default)]
+pub(crate) struct MeshCollisionCache {
+    tree: OnceLock<Arc<Bvh>>,
 }
-
-thread_local! {
-    static BVH_CACHE:
-        RefCell<HashMap<MeshId, CachedBvh>> =
-            RefCell::new(HashMap::new());
-}
-
-pub(super) fn bvhs_for(mesh_a: &Mesh, mesh_b: &Mesh) -> (Rc<Bvh>, Rc<Bvh>) {
-    BVH_CACHE.with(|cache| {
-        let mut cache = cache.borrow_mut();
-
-        ensure_cached(&mut cache, mesh_a);
-
-        ensure_cached(&mut cache, mesh_b);
-
-        let a = Rc::clone(&cache.get(&mesh_a.id()).unwrap().bvh);
-
-        let b = Rc::clone(&cache.get(&mesh_b.id()).unwrap().bvh);
-
-        (a, b)
-    })
-}
-
-fn ensure_cached(cache: &mut HashMap<MeshId, CachedBvh>, mesh: &Mesh) {
-    let needs_rebuild = match cache.get(&mesh.id()) {
-        Some(entry) => {
-            entry.vertex_generation != mesh.vertex_generation()
-                || entry.index_generation != mesh.index_generation()
-        }
-
-        None => true,
-    };
-
-    if needs_rebuild {
-        cache.insert(
-            mesh.id(),
-            CachedBvh {
-                vertex_generation: mesh.vertex_generation(),
-
-                index_generation: mesh.index_generation(),
-
-                bvh: Rc::new(Bvh::build(mesh)),
-            },
-        );
+impl fmt::Debug for MeshCollisionCache {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MeshCollisionCache").field("built", &self.tree.get().is_some()).finish()
     }
+}
+impl MeshCollisionCache {
+    fn get(&self, mesh: &Mesh) -> Arc<Bvh> {
+        Arc::clone(self.tree.get_or_init(|| Arc::new(Bvh::build(mesh))))
+    }
+    pub(crate) fn invalidate(&mut self) { self.tree.take(); }
+}
+pub(super) fn bvhs_for(mesh_a: &Mesh, mesh_b: &Mesh) -> (Arc<Bvh>, Arc<Bvh>) {
+    (mesh_a.collision_cache().get(mesh_a), mesh_b.collision_cache().get(mesh_b))
 }

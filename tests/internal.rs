@@ -4,7 +4,7 @@
 pub mod app;
 #[path = "internal/audio.rs"]
 pub mod audio;
-#[path = "../src/collision/mod.rs"]
+#[path = "internal/collision.rs"]
 pub mod collision;
 #[path = "../src/content/mod.rs"]
 pub mod content;
