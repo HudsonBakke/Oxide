@@ -12,7 +12,7 @@ mod camera;
 mod collision;
 #[path = "../../src/ffi/content.rs"]
 mod content;
-#[path = "../../src/ffi/error.rs"]
+#[path = "ffi_error.rs"]
 mod error;
 #[path = "ffi_graphics.rs"]
 mod graphics;

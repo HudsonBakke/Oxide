@@ -31,22 +31,22 @@ pub(crate) fn insert_audio(audio: Audio) -> u64 { lock(clips()).insert(audio) }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_audio_destroy(handle: u64) -> OxideStatus {
-    ffi_boundary(|| { let removed = lock(clips()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
+    super::error::ffi_release_boundary(|| { let removed = lock(clips()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_audio_settings_destroy(handle: u64) -> OxideStatus {
-    ffi_boundary(|| { let removed = lock(settings()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
+    super::error::ffi_release_boundary(|| { let removed = lock(settings()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_audio_source_destroy(handle: u64) -> OxideStatus {
-    ffi_boundary(|| { let removed = lock(sources()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
+    super::error::ffi_release_boundary(|| { let removed = lock(sources()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_audio_listener_destroy(handle: u64) -> OxideStatus {
-    ffi_boundary(|| { let removed = lock(listeners()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
+    super::error::ffi_release_boundary(|| { let removed = lock(listeners()).remove(handle); if removed.is_some() { OxideStatus::Ok } else { invalid() } })
 }
 
 #[unsafe(no_mangle)]

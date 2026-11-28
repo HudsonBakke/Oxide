@@ -17,7 +17,7 @@ internal struct SettingsValues
     internal uint Looping;
 }
 internal enum ResourceKind { Clip, Settings, Source, Listener }
-internal sealed class AudioHandle : SafeHandle
+internal sealed class AudioHandle : ResourceSafeHandle
 {
     private readonly ResourceKind kind;
     internal AudioHandle(ulong value, ResourceKind kind) : base(IntPtr.Zero,true) { this.kind=kind; SetHandle(unchecked((IntPtr)(long)value)); }

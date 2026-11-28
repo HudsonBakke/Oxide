@@ -7,7 +7,7 @@ namespace Oxide.Audio;
 public sealed class Audio : IContentAsset, IDisposable
 {
     private readonly AudioHandle handle;
-    internal AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsClosed || handle.IsInvalid,this); return handle; } }
+    internal AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsDisposed || handle.IsClosed || handle.IsInvalid,this); return handle; } }
     internal Audio(ulong value) { handle=new(value,ResourceKind.Clip); }
     /// <summary>Copies nonempty finite mono samples in [-1,1], at 8000..192000 Hz; maximum 64 million samples.</summary>
     public static Audio FromSamples(float[] samples, uint sampleRate=48000)

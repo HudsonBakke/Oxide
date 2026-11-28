@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Oxide.Native;
 
-internal sealed class ContentManagerSafeHandle : SafeHandle
+internal sealed class ContentManagerSafeHandle : ResourceSafeHandle
 {
     internal ContentManagerSafeHandle(NativeContentManagerHandle handle) : base(IntPtr.Zero, true)
     {

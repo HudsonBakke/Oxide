@@ -18,7 +18,7 @@ public sealed class AudioSource : IDisposable
 {
     private readonly AudioHandle handle;
     private AudioSettings settings;
-    private AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsClosed || handle.IsInvalid,this); return handle; } }
+    private AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsDisposed || handle.IsClosed || handle.IsInvalid,this); return handle; } }
     /// <summary>Creates a source; omitted settings use defaults and omitted direction faces -Z. Throws if no output device is available.</summary>
     public AudioSource(Vec3 position,AudioSettings? settings=null,Vec3? direction=null)
     {

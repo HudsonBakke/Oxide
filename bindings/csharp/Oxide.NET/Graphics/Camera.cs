@@ -20,7 +20,7 @@ public sealed class Camera : IDisposable
     internal CameraSafeHandle Handle
     {
         get {
-            if (_handle.IsInvalid || _handle.IsClosed)
+            if (_handle.IsDisposed || _handle.IsInvalid || _handle.IsClosed)
             {
                 throw new ObjectDisposedException(nameof(Camera));
             }
@@ -126,6 +126,6 @@ public sealed class Camera : IDisposable
     {
         NativeMethods.Check(NativeMethods.oxide_camera_rotate_roll_by(Handle, angle));
     }
-    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    /// <summary>Releases this camera; previously submitted camera snapshots remain valid. Repeated disposal is safe.</summary>
     public void Dispose() => _handle.Dispose();
 }

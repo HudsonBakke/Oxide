@@ -160,7 +160,7 @@ pub extern "C" fn oxide_content_manager_create(
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_content_manager_destroy(manager: OxideContentManagerHandle) -> OxideStatus {
-    ffi_boundary(|| {
+    super::error::ffi_release_boundary(|| {
         if manager.0 == 0 {
             return invalid_handle();
         }

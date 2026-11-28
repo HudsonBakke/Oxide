@@ -67,7 +67,7 @@ public sealed class ContentManager : IDisposable
     internal ContentManagerSafeHandle Handle
     {
         get {
-            if (_handle.IsInvalid || _handle.IsClosed)
+            if (_handle.IsDisposed || _handle.IsInvalid || _handle.IsClosed)
             {
                 throw new ObjectDisposedException(nameof(ContentManager));
             }
@@ -190,6 +190,6 @@ public sealed class ContentManager : IDisposable
             Marshal.FreeCoTaskMem(nativePath);
         }
     }
-    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    /// <summary>Releases the loader; previously loaded assets and disk caches remain valid. Repeated disposal is safe.</summary>
     public void Dispose() => _handle.Dispose();
 }

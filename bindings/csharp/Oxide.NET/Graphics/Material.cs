@@ -28,7 +28,7 @@ public sealed class Material : IContentAsset, IDisposable
     internal MaterialSafeHandle Handle
     {
         get {
-            if (_handle.IsInvalid || _handle.IsClosed)
+            if (_handle.IsDisposed || _handle.IsInvalid || _handle.IsClosed)
             {
                 throw new ObjectDisposedException(nameof(Material));
             }
@@ -36,7 +36,7 @@ public sealed class Material : IContentAsset, IDisposable
             return _handle;
         }
     }
-    /// <summary>Base-color texture sampled by the material.</summary>
+    /// <summary>Returns an independently owned handle to the base-color texture; dispose the returned handle when done.</summary>
     public Texture BaseTexture
     {
         get {
@@ -46,7 +46,7 @@ public sealed class Material : IContentAsset, IDisposable
             return new Texture(handle);
         }
     }
-    /// <summary>Tangent-space normal map; RGB encodes a direction from -1 to 1.</summary>
+    /// <summary>Tangent-space normal map; the getter returns an independently owned handle to dispose when done. RGB encodes a direction from -1 to 1.</summary>
     public Texture NormalTexture
     {
         get {
@@ -129,6 +129,6 @@ public sealed class Material : IContentAsset, IDisposable
 
         return new Material(handle);
     }
-    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    /// <summary>Releases this material and its texture ownership; other owners and queued draws remain valid. Repeated disposal is safe.</summary>
     public void Dispose() => _handle.Dispose();
 }

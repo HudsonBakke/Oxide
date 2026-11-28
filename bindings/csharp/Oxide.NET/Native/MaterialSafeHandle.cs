@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Oxide.Native;
 
-internal sealed class MaterialSafeHandle : SafeHandle
+internal sealed class MaterialSafeHandle : ResourceSafeHandle
 {
     internal MaterialSafeHandle(NativeMaterialHandle handle) : base(IntPtr.Zero, true)
     {

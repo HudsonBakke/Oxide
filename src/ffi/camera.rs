@@ -81,7 +81,7 @@ pub extern "C" fn oxide_camera_create(result: *mut OxideCameraHandle) -> OxideSt
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_camera_destroy(camera: OxideCameraHandle) -> OxideStatus {
-    ffi_boundary(|| {
+    super::error::ffi_release_boundary(|| {
         if camera.0 == 0 {
             return invalid_handle();
         }

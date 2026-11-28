@@ -8,7 +8,12 @@ internal sealed class Menus : Game
 {
     private readonly Texture white = Texture.Solid(Color.White);
     private readonly Texture atlas = Texture.FromRgba(2, 2, [255,70,70,255, 70,255,110,255, 70,140,255,255, 255,210,70,255]);
-    private readonly Mesh mesh = new ContentManager().Load<Mesh>("assets/blender_cube.glb");
+    private readonly Mesh mesh = LoadMesh();
+    private static Mesh LoadMesh()
+    {
+        using var content = new ContentManager();
+        return content.Load<Mesh>("assets/blender_cube.glb");
+    }
     private readonly Material material = Material.Solid(new Color(0.1f,0.4f,0.8f));
     private readonly Camera camera = new() { Position = new Vec3(-1.5f,0,5) };
     private Transform transform = new();
@@ -17,6 +22,11 @@ internal sealed class Menus : Game
     private int selected, exposure = 1;
     private bool paused, flipped, clipped = true;
     private float angle;
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { camera.Dispose(); material.Dispose(); mesh.Dispose(); atlas.Dispose(); white.Dispose(); }
+        base.Dispose(disposing);
+    }
     private static Rect Button(int i) => new(40,130+i*68,260,52);
     private void Activate()
     {

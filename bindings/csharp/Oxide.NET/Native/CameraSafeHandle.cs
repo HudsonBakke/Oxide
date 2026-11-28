@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Oxide.Native;
 
-internal sealed class CameraSafeHandle : SafeHandle
+internal sealed class CameraSafeHandle : ResourceSafeHandle
 {
     internal CameraSafeHandle(NativeCameraHandle handle) : base(IntPtr.Zero, true)
     {

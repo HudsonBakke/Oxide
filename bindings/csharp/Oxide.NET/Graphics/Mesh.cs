@@ -40,7 +40,7 @@ public sealed class Mesh : IContentAsset, IDisposable
     internal MeshSafeHandle Handle
     {
         get {
-            if (_handle.IsInvalid || _handle.IsClosed)
+            if (_handle.IsDisposed || _handle.IsInvalid || _handle.IsClosed)
             {
                 throw new ObjectDisposedException(nameof(Mesh));
             }
@@ -192,6 +192,6 @@ public sealed class Mesh : IContentAsset, IDisposable
                 NativeMethods.oxide_mesh_set_indices(Handle, pointer, (nuint)indices.Length));
         }
     }
-    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    /// <summary>Releases this mesh handle; queued draws retain their buffers until frame completion. Repeated disposal is safe.</summary>
     public void Dispose() => _handle.Dispose();
 }

@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Oxide.Native;
 
-internal sealed class MeshSafeHandle : SafeHandle
+internal sealed class MeshSafeHandle : ResourceSafeHandle
 {
     internal MeshSafeHandle(NativeMeshHandle handle) : base(IntPtr.Zero, true)
     {

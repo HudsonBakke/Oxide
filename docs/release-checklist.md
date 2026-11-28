@@ -8,7 +8,7 @@ the C ABI (also used by C++), C#, and Python. Tests belong under `tests/`.
 2. [x] Basic 2D rendering and menu text.
 3. [x] Application startup and failure propagation.
 4. [x] Window, input, and frame lifecycle.
-5. [ ] Resource lifetime.
+5. [x] Resource lifetime.
 6. [ ] Raycasting.
 7. [ ] API/ABI review.
 8. [ ] Asset deployment.
@@ -19,6 +19,6 @@ the C ABI (also used by C++), C#, and Python. Tests belong under `tests/`.
 13. [ ] Reference game.
 14. [ ] Documentation and release-candidate validation.
 
-Items 1–4 are implemented; interactive window/focus checks for item 4 are described
+Items 1–5 are implemented; interactive window/focus checks for item 4 are described
 in [the lifecycle guide](application-lifecycle.md). Completing implementation
 items does not replace the later release-validation and release-candidate steps.

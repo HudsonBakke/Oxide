@@ -17,7 +17,7 @@ public sealed class Texture : IContentAsset, IDisposable
     internal TextureSafeHandle Handle
     {
         get {
-            if (_handle.IsInvalid || _handle.IsClosed)
+            if (_handle.IsDisposed || _handle.IsInvalid || _handle.IsClosed)
             {
                 throw new ObjectDisposedException(nameof(Texture));
             }
@@ -66,6 +66,6 @@ public sealed class Texture : IContentAsset, IDisposable
 
         return new Texture(handle);
     }
-    /// <summary>Releases this owned native handle. Repeated disposal is safe; resources retained by materials, playback, or queued draws remain valid.</summary>
+    /// <summary>Releases this texture handle; other owners and queued draws retain their data. Repeated disposal is safe.</summary>
     public void Dispose() => _handle.Dispose();
 }

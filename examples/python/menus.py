@@ -10,7 +10,8 @@ class Menus(Game):
         super().__init__()
         self.white = Texture.solid(Color.WHITE)
         self.atlas = Texture.from_rgba(2, 2, bytes([255,70,70,255, 70,255,110,255, 70,140,255,255, 255,210,70,255]))
-        self.mesh = ContentManager().load(Mesh, "assets/blender_cube.glb")
+        with ContentManager() as content:
+            self.mesh = content.load(Mesh, "assets/blender_cube.glb")
         self.material = Material.solid(Color.rgb(0.1, 0.4, 0.8))
         self.camera = Camera()
         self.camera.position = Vec3(-1.5, 0, 5)
@@ -20,6 +21,11 @@ class Menus(Game):
         self.selected, self.exposure = 0, 1
         self.paused, self.flipped, self.clipped = False, False, True
         self.angle = 0.0
+
+    def close_resources(self):
+        """Releases game-owned assets explicitly after the window loop returns."""
+        for resource in (self.camera, self.material, self.mesh, self.atlas, self.white):
+            resource.close()
 
     @staticmethod
     def button(index):
@@ -86,4 +92,8 @@ class Menus(Game):
 
 
 if __name__ == "__main__":
-    Menus().run(AppConfig(title="Oxide Menus", width=900, height=600))
+    game = Menus()
+    try:
+        game.run(AppConfig(title="Oxide Menus", width=900, height=600))
+    finally:
+        game.close_resources()

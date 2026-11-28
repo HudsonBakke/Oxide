@@ -86,3 +86,15 @@ pub extern "C" fn oxide_last_error_message() -> *const c_char {
             .map_or(std::ptr::null(), |message| message.as_ptr())
     })
 }
+
+// CLR SafeHandle pin cleanup can run immediately after a failing native call,
+// before managed code reads its diagnostic. Successful destruction must retain
+// that diagnostic; an actual destruction failure still reports its own error.
+pub(crate) fn ffi_release_boundary(operation: impl FnOnce() -> OxideStatus) -> OxideStatus {
+    let previous = LAST_ERROR.with(|slot| slot.borrow_mut().take());
+    let status = ffi_boundary(operation);
+    if status == OxideStatus::Ok {
+        LAST_ERROR.with(|slot| *slot.borrow_mut() = previous);
+    }
+    status
+}

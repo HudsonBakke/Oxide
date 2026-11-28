@@ -11,6 +11,7 @@ use super::{
 };
 
 /// Loads source assets and maintains Oxide's compiled-content cache.
+/// Returned assets own their data independently of the loader's lifetime.
 #[derive(Debug)]
 pub struct ContentManager {
     cache_directory: PathBuf,

@@ -375,7 +375,7 @@ material_float_property!(
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_texture_destroy(texture: OxideTextureHandle) -> OxideStatus {
-    ffi_boundary(|| {
+    super::error::ffi_release_boundary(|| {
         if texture.0 == 0 || lock_textures().remove(texture.0).is_none() {
             set_last_error("texture handle is invalid");
 
@@ -462,7 +462,7 @@ pub(crate) fn with_mesh_mut<R>(
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_mesh_destroy(mesh: OxideMeshHandle) -> OxideStatus {
-    ffi_boundary(|| {
+    super::error::ffi_release_boundary(|| {
         if mesh.0 == 0 || !remove_mesh(mesh) {
             set_last_error("mesh handle is invalid");
 
@@ -475,7 +475,7 @@ pub extern "C" fn oxide_mesh_destroy(mesh: OxideMeshHandle) -> OxideStatus {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn oxide_material_destroy(material: OxideMaterialHandle) -> OxideStatus {
-    ffi_boundary(|| {
+    super::error::ffi_release_boundary(|| {
         if material.0 == 0 || !remove_material(material) {
             set_last_error("material handle is invalid");
 

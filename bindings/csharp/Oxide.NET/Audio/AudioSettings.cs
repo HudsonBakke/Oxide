@@ -6,7 +6,7 @@ namespace Oxide.Audio;
 public sealed class AudioSettings : IDisposable
 {
     private readonly AudioHandle handle;
-    internal AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsClosed || handle.IsInvalid,this); return handle; } }
+    internal AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsDisposed || handle.IsClosed || handle.IsInvalid,this); return handle; } }
     internal bool IsDisposed => handle.IsClosed;
     internal AudioSettings(ulong value) { handle=new(value,ResourceKind.Settings); }
     /// <summary>Creates default settings without opening an audio device.</summary>

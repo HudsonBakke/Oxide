@@ -25,6 +25,8 @@ fn next_mesh_id() -> MeshId {
 ///
 /// A mesh contains geometry only. It does not define where that geometry
 /// appears in the world, how it is animated, or how it is rendered.
+/// Collision acceleration is cached on this mesh, shared across query threads,
+/// and released on geometry edits or drop. Clones own independent geometry/caches.
 #[derive(Debug)]
 pub struct Mesh {
     id: MeshId,

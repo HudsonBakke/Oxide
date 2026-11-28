@@ -46,3 +46,79 @@ slots. Unused targets retire after GPU completion; frame registrations are clear
 each frame. The default image's longest edge is 512 pixels, explicit sizes are
 limited to 2048 per dimension, and a frame supports 16 distinct surfaces. See
 [camera surfaces](camera-surfaces.md) for scheduling and lifetime rules.
+
+## Explicit cleanup in language bindings
+
+Rust releases owned data through `Drop`. C callers release each successful
+create/load/get-resource handle exactly once with its corresponding `*_destroy`
+function. Destroyed resource tokens are rejected on later calls; creating a new
+asset does not revive an old token. Graphics is a borrowed callback token, not
+an owned resource: it must never be destroyed or retained after draw returns.
+
+C# `Mesh`, `Material`, `Texture`, `Camera`, and `ContentManager` now implement
+`IDisposable`, alongside the audio types. Use `using` or `Dispose()` for predictable
+cleanup. Repeated disposal is safe, and further resource operations throw
+`ObjectDisposedException`. SafeHandle finalizers remain a fallback. Owned inputs
+are marshalled as SafeHandle so a concurrent dispose or collection cannot release
+a native resource during an active P/Invoke. Disposal becomes visible to new
+wrapper calls immediately; native release waits for any existing call/pin.
+Successful native destruction preserves a pending error diagnostic so automatic
+pin cleanup cannot hide the failure of the call that just returned. A destruction
+failure still reports its own diagnostic; callers should always check status.
+
+```csharp
+using var content = new ContentManager();
+using var mesh = content.Load<Mesh>("assets/blender_cube.glb");
+using var texture = Texture.Solid(Color.White);
+using var material = new Material(texture);
+texture.Dispose(); // Material already retains its own texture ownership.
+```
+
+Python `Mesh`, `Material`, `Texture`, `Camera`, and `ContentManager` support
+idempotent `close()` and `with` blocks, matching audio. Accessing a closed owner
+raises `RuntimeError`; garbage collection remains a fallback. Context blocks
+release their owner on normal return and exceptions.
+
+```python
+with ContentManager() as content:
+    mesh = content.load(Mesh, "assets/blender_cube.glb")
+# The loader does not own the returned mesh.
+with mesh:
+    use_mesh(mesh)
+```
+
+A content manager owns loader configuration, not the assets it has returned.
+Closing it does not invalidate loaded assets or remove compiled cache files.
+Dispose/close assets separately. Material texture getters return a **new owned
+handle**; close that handle when done. Closing the material or original texture
+wrapper does not invalidate another owned texture alias. Audio sources similarly
+retain clips/settings independently of the wrappers that supplied them; dropping
+an audio source stops playback, and the worker stops when its last source owner
+goes away. See [audio ownership](audio.md) for details.
+
+Submitting a draw captures native resources before the call returns. You may
+close the submitted mesh/material/texture afterward: the GPU retains its buffers,
+texture views and descriptors until the frame completes. A bound camera's state
+is already copied. A configured environment keeps its texture ownership until
+replaced/cleared or graphics shutdown. Text's bounded CPU cache lives with the
+renderer. No explicit GPU cache sweep is required on scene unload.
+
+The C# and Python `menus` examples demonstrate scoped content loading and explicit
+asset cleanup after the game loop returns. C# games can release their owned assets
+in `Dispose(bool)`; Python games can use `finally` or context blocks.
+
+## Collision acceleration lifetime
+
+Collision BVHs now belong to their mesh instead of a process/thread-local map.
+An immutable mesh builds one tree lazily and shares it across collision-query
+threads. Requesting mutable vertices/indices or recalculating tangents drops its
+cached tree immediately; the next collision builds from the new geometry. Pivot,
+transform, and attachment orientation changes do not rebuild model-space bounds.
+Mesh clones own independent geometry and acceleration storage.
+
+Dropping the mesh releases its collision tree immediately, without another query,
+rendered frame, or cleanup call. A query's temporary shared reference protects
+its tree until that query ends. There is no global cache left accumulating BVHs
+from unloaded scenes. Repeated load/collide/drop, mutation, cross-thread sharing,
+managed disposal, native stale-handle rejection, and GPU in-flight ownership
+regressions all live under `tests/` and run in Windows CI.

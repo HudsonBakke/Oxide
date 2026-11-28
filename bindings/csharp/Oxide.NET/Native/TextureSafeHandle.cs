@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Oxide.Native;
 
-internal sealed class TextureSafeHandle : SafeHandle
+internal sealed class TextureSafeHandle : ResourceSafeHandle
 {
     // A live zero-valued sentinel marshals absent environment textures as NULL.
     internal static readonly TextureSafeHandle Null = new(default);
