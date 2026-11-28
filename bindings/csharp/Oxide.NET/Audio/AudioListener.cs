@@ -9,7 +9,7 @@ public sealed class AudioListener
     private AudioHandle Handle { get { ObjectDisposedException.ThrowIf(handle.IsDisposed || handle.IsClosed || handle.IsInvalid,this); return handle; } }
     /// <summary>Creates a listener without activating it or opening an output device.</summary>
     public AudioListener() { NativeMethods.Check(AudioNative.oxide_audio_listener_create(out ulong value)); handle=new(value,ResourceKind.Listener); }
-    /// <summary>Selects this listener; later edits apply live. Selection retains native state after disposal.</summary>
+    /// <summary>Selects this listener; later edits apply live. Selection retains native state independently of this wrapper.</summary>
     public void Activate() => NativeMethods.Check(AudioNative.oxide_audio_listener_activate(Handle));
     /// <summary>World-space position; changes affect active playback.</summary>
     public Vec3 Position { get { NativeMethods.Check(AudioNative.oxide_audio_listener_get_position(Handle,out Vec3 v)); return v; } set => NativeMethods.Check(AudioNative.oxide_audio_listener_set_position(Handle,value)); }

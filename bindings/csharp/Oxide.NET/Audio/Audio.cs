@@ -3,7 +3,7 @@ using Oxide.Native;
 namespace Oxide.Audio;
 
 /// <summary>Immutable decoded mono sound, loaded from WAV/MP3 or normalized samples.</summary>
-/// <remarks>Content loading averages multichannel input to mono. Active sources retain samples after this wrapper is disposed.</remarks>
+/// <remarks>Content loading averages multichannel input to mono. Active sources retain samples independently of this wrapper.</remarks>
 public sealed class Audio : IContentAsset
 {
     private readonly AudioHandle handle;

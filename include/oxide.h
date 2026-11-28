@@ -846,7 +846,14 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
 
                                             OxideMeshHandle *result);
 
-    /**
+    /** Conservative native allocation estimates for binding runtime bookkeeping. */
+    OXIDE_API OxideStatus oxide_mesh_memory_usage(OxideMeshHandle handle, uint64_t* result);
+    /** Conservative native allocation estimate for binding runtime bookkeeping. */
+    OXIDE_API OxideStatus oxide_texture_memory_usage(OxideTextureHandle handle, uint64_t* result);
+    /** Conservative native allocation estimate for binding runtime bookkeeping. */
+    OXIDE_API OxideStatus oxide_material_memory_usage(OxideMaterialHandle handle, uint64_t* result);
+
+/**
  * @brief Releases this owned Mesh handle; do not use it after a successful call.
  * @param mesh Live mesh handle.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.

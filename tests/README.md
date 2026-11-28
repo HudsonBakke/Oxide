@@ -74,4 +74,4 @@ The sprite checks read back the actual sRGB display and overlay passes under WAR
 
 Application lifecycle checks cover exit between callbacks, callback panic payloads, first graphics failure/cause, invalid startup configuration and per-run cleanup. Managed binding tests preserve callback exception identity/stack/traceback and invalidate graphics on failed draws. See [the lifecycle guide](../docs/application-lifecycle.md).
 
-Resource-lifetime checks cover mesh-owned BVH release/invalidation and shared threaded queries, C# SafeHandle pinning and concurrent disposal, Python close/context/finalizer semantics, stale native tokens, and asset/loader independence. Run `python tests/python_resources.py` with the other native binding checks.
+Resource-lifetime checks cover mesh-owned BVH release/invalidation and shared threaded queries, C# SafeHandle pinning, internal release fault injection, automatic C#/Python collection (including Python cycles), and the absence of public asset cleanup APIs, stale native tokens, and asset/loader independence. Run `python tests/python_resources.py` with the other native binding checks.

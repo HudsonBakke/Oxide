@@ -18,14 +18,14 @@ sources after an output failure. Automatic device switching is not implemented.
 using Oxide.Audio;
 using Oxide.Content;
 using Oxide.Math;
-using Clip = Oxide.Audio.Audio;
+Clip = Oxide.Audio.Audio;
 
 ContentManager content = new();
-using Clip audio = content.Load<Clip>("assets/myaudio.mp3");
-using AudioSettings settings = new() { Volume = 0.8f, Looping = true };
-using AudioListener listener = new();
+Clip audio = content.Load<Clip>("assets/myaudio.mp3");
+AudioSettings settings = new() { Volume = 0.8f, Looping = true };
+AudioListener listener = new();
 listener.Activate();
-using AudioSource source = new(new Vec3(0, 0, -3), settings, new Vec3(0, 0, 1));
+AudioSource source = new(new Vec3(0, 0, -3), settings, new Vec3(0, 0, 1));
 source.Play(audio);
 
 // Changes apply to playback without Play being called again.
@@ -38,30 +38,30 @@ source.Resume();
 source.Stop();
 ```
 
-Keep owners alive for the intended playback duration. Disposing a source stops
-it; disposing the original clip/settings wrappers does not invalidate an active
-source's native ownership. The source's Settings property can obtain another
-handle if its original settings wrapper was disposed.
+Store sources in your game state for the intended playback duration. Sources
+retain their samples and settings independently of the original wrappers.
+Native ownership is released automatically when objects are no longer needed.
 
 ## Python
 
 ```python
 from oxide import Audio, AudioSettings, AudioSource, AudioListener, ContentManager, Vec3, Angle
 
-with ContentManager().load(Audio, "assets/myaudio.mp3") as audio:
-    with AudioSettings(volume=0.8, looping=True) as settings, AudioListener() as listener:
-        listener.activate()
-        with AudioSource(Vec3(0, 0, -3), settings, Vec3(0, 0, 1)) as source:
-            source.play(audio)
-            # Keep the source alive in your game object; perform these edits in Update.
-            source.settings.volume = 0.5
-            source.settings.low_pass_cutoff = 800
-            source.play_directional(audio, Angle.degrees(15), Angle.degrees(40))
+content = ContentManager()
+audio = content.load(Audio, "assets/myaudio.mp3")
+settings = AudioSettings(volume=0.8, looping=True)
+listener = AudioListener()
+listener.activate()
+source = AudioSource(Vec3(0, 0, -3), settings, Vec3(0, 0, 1))
+source.play(audio)
+# Store source in your game state; perform these edits in Update.
+source.settings.volume = 0.5
+source.settings.low_pass_cutoff = 800
+source.play_directional(audio, Angle.degrees(15), Angle.degrees(40))
 ```
 
-Leaving the source context stops playback. Playback runs on a Rust worker,
-independently of Python callbacks and rendering. `close()` releases wrappers
-explicitly; otherwise collection releases them.
+Playback runs on a Rust worker independently of Python callbacks and rendering.
+All audio objects use automatic ownership; no cleanup blocks are required.
 
 ## Rust
 

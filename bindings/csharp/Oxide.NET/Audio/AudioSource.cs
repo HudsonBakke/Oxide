@@ -37,7 +37,7 @@ public sealed class AudioSource
     /// <summary>Finite nonzero emission direction, normalized on assignment; changes apply live.</summary>
     public Vec3 Direction { get { NativeMethods.Check(AudioNative.oxide_audio_source_get_direction(Handle,out Vec3 v)); return v; } set => NativeMethods.Check(AudioNative.oxide_audio_source_set_direction(Handle,value)); }
     /// <summary>Current playback state; reports output failures through OxideException.</summary>
-    public PlaybackState State { get { NativeMethods.Check(AudioNative.oxide_audio_source_get_state(Handle,out uint value)); return (PlaybackState)value; } }
+    public PlaybackState State { get { NativeMethods.Check(AudioNative.oxide_audio_source_get_state(Handle,out uint value)); if(value==0) handle.ReportMemory(0); return (PlaybackState)value; } }
     /// <summary>Replaces the current sound with omnidirectional, distance-attenuated playback.</summary>
     public void Play(Audio audio) { ArgumentNullException.ThrowIfNull(audio); NativeMethods.Check(AudioNative.oxide_audio_source_play(Handle,audio.Handle)); handle.ReportMemory(audio.SampleCount*4); }
     /// <summary>Replaces the current sound with cone emission; angles are half-angles, and distance attenuation also applies.</summary>

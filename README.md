@@ -153,4 +153,4 @@ Rust `app::run` returns `Result<(), AppError>` with the operation and original c
 
 See the [1.0 readiness checklist](docs/release-checklist.md) for the agreed implementation order and [focus/suspension behavior](docs/application-lifecycle.md#focus-suspension-and-simulation-time) for input, timing, cursor capture, and interactive checks.
 
-Owned graphics/content resources support explicit `Dispose()`/`using` in C# and `close()`/`with` in Python. See [resource ownership and scene cleanup](docs/resources.md#explicit-cleanup-in-language-bindings).
+Assets and content managers use automatic ownership in every language binding. Declare ordinary variables; no resource cleanup code is required. See [automatic resource ownership](docs/resources.md#automatic-ownership-in-language-bindings).

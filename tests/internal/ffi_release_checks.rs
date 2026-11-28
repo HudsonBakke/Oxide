@@ -18,3 +18,26 @@ fn release_preserves_pending_diagnostics_but_reports_its_own_failure() {
     assert_eq!(crate::ffi::resources::oxide_texture_destroy(texture),OxideStatus::Ok);
     assert_eq!(oxide_last_error_message(),pending);
 }
+
+#[test]
+fn allocation_estimates_validate_handles_and_track_texture_storage() {
+    use crate::ffi::{resources::*, OxideTextureHandle, OxideMaterialHandle};
+    let mut small = OxideTextureHandle(0);
+    let mut large = OxideTextureHandle(0);
+    assert_eq!(oxide_texture_solid(crate::graphics::Color::WHITE, &mut small), OxideStatus::Ok);
+    let pixels = vec![255u8; 64 * 64 * 4];
+    assert_eq!(oxide_texture_create_rgba(64, 64, pixels.as_ptr(), pixels.len(), &mut large), OxideStatus::Ok);
+    let (mut small_bytes, mut large_bytes) = (0, 0);
+    assert_eq!(oxide_texture_memory_usage(small, &mut small_bytes), OxideStatus::Ok);
+    assert_eq!(oxide_texture_memory_usage(large, &mut large_bytes), OxideStatus::Ok);
+    assert!(large_bytes >= small_bytes + 64 * 64 * 4 - 4);
+    assert_eq!(oxide_texture_memory_usage(large, std::ptr::null_mut()), OxideStatus::InvalidArgument);
+    assert_eq!(oxide_texture_destroy(large), OxideStatus::Ok);
+    assert_eq!(oxide_texture_memory_usage(large, &mut large_bytes), OxideStatus::InvalidArgument);
+    assert_eq!(oxide_texture_destroy(small), OxideStatus::Ok);
+    let mut material = OxideMaterialHandle(0);
+    assert_eq!(oxide_material_solid(crate::graphics::Color::WHITE, &mut material), OxideStatus::Ok);
+    assert_eq!(oxide_material_memory_usage(material, &mut small_bytes), OxideStatus::Ok);
+    assert!(small_bytes > 0);
+    assert_eq!(oxide_material_destroy(material), OxideStatus::Ok);
+}

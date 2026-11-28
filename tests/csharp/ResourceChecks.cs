@@ -91,6 +91,6 @@ internal static class ResourceChecks
             if(temporary.Owner.IsAlive || RawWidth(temporary.Token,out _)!=1)
                 throw new Exception("Ordinary locals did not release native data automatically");
         }
-        Console.WriteLine("Resource ownership and disposal checks passed");
+        Console.WriteLine("Automatic resource ownership checks passed");
     }
 }

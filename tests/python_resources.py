@@ -1,4 +1,4 @@
-"""Explicit cleanup, independent ownership, stale handles, and finalizer fallback."""
+"""Automatic ownership, private release fault injection, and stale-handle rejection."""
 import ctypes
 import gc
 import unittest
@@ -8,7 +8,7 @@ from oxide import _native
 
 
 class ResourceTests(unittest.TestCase):
-    def test_explicit_close_contexts_and_disposed_access(self):
+    def test_private_release_fault_injection_and_public_api(self):
         for resource, read in [(Texture.solid(Color.WHITE), lambda x:x.width),
                                (Material.solid(Color.WHITE), lambda x:x.roughness),
                                (Camera(), lambda x:x.position),
