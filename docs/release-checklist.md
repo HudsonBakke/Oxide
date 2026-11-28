@@ -8,7 +8,7 @@ the C ABI (also used by C++), C#, and Python. Tests belong under `tests/`.
 2. [x] Basic 2D rendering and menu text.
 3. [x] Application startup and failure propagation.
 4. [x] Window, input, and frame lifecycle.
-5. [x] Resource lifetime.
+5. [x] Automatic resource lifetime; no manual asset cleanup in game code.
 6. [ ] Raycasting.
 7. [ ] API/ABI review.
 8. [ ] Asset deployment.

@@ -18,7 +18,7 @@ sources after an output failure. Automatic device switching is not implemented.
 using Oxide.Audio;
 using Oxide.Content;
 using Oxide.Math;
-Clip = Oxide.Audio.Audio;
+using Clip = Oxide.Audio.Audio;
 
 ContentManager content = new();
 Clip audio = content.Load<Clip>("assets/myaudio.mp3");

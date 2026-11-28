@@ -2,7 +2,7 @@ using Oxide.Native;
 namespace Oxide.Audio;
 
 /// <summary>Shared live playback controls. Sources retain native settings independently of this wrapper.</summary>
-/// <remarks>Changes affect all sources using this instance. Dispose releases this handle, without invalidating active sources.</remarks>
+/// <remarks>Changes affect all sources using this instance. Native lifetime is managed automatically.</remarks>
 public sealed class AudioSettings
 {
     private readonly AudioHandle handle;
