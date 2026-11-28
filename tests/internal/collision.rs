@@ -13,3 +13,7 @@ mod query;
 #[path = "collision_cache.rs"]
 pub(crate) mod cache;
 pub use query::collides;
+
+#[path = "../../src/collision/raycast.rs"]
+mod raycast;
+pub use raycast::{RayHit, raycast};

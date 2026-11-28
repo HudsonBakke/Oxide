@@ -38,3 +38,37 @@ pub extern "C" fn oxide_collision_collides(
         OxideStatus::Ok
     })
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn oxide_collision_raycast(
+    mesh: OxideMeshHandle,
+    transform: Transform,
+    origin: crate::math::Vec3,
+    direction: crate::math::Vec3,
+    max_distance: f32,
+    hit: *mut crate::collision::RayHit,
+    found: *mut u8,
+) -> OxideStatus {
+    ffi_boundary(|| {
+        if hit.is_null() || found.is_null() {
+            set_last_error("hit and found pointers cannot be null");
+            return OxideStatus::InvalidArgument;
+        }
+        let Some(result) = super::resources::with_mesh(mesh, |mesh| {
+            crate::collision::raycast(mesh, &transform, origin, direction, max_distance)
+        }) else {
+            set_last_error("mesh handle is invalid");
+            return OxideStatus::InvalidArgument;
+        };
+        match result {
+            Ok(result) => {
+                unsafe { *found = u8::from(result.is_some()); *hit = result.unwrap_or_default(); }
+                OxideStatus::Ok
+            }
+            Err(error) => {
+                set_last_error(error.to_string());
+                OxideStatus::InvalidArgument
+            }
+        }
+    })
+}

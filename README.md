@@ -154,3 +154,5 @@ Rust `app::run` returns `Result<(), AppError>` with the operation and original c
 See the [1.0 readiness checklist](docs/release-checklist.md) for the agreed implementation order and [focus/suspension behavior](docs/application-lifecycle.md#focus-suspension-and-simulation-time) for input, timing, cursor capture, and interactive checks.
 
 Assets and content managers use automatic ownership in every language binding. Declare ordinary variables; no resource cleanup code is required. See [automatic resource ownership](docs/resources.md#automatic-ownership-in-language-bindings).
+
+Raycasting is available in Rust, C#, Python, and the C ABI. See [ray queries and picking examples](docs/raycasting.md).

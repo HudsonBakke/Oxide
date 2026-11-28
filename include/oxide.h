@@ -1230,6 +1230,32 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
 
                                                    uint8_t *result);
 
+    /** Nearest triangle intersection; this value owns no resources. */
+    typedef struct OxideRayHit {
+        /** World-space distance, independent of direction magnitude. */
+        float distance;
+        /** World-space intersection position. */
+        OxideVec3 position;
+        /** Unit geometric normal following transformed winding, including reflections. */
+        OxideVec3 normal;
+        /** Weights for the triangle vertices in original index-buffer order. */
+        OxideVec3 barycentric;
+        /** Original zero-based triangle number, before BVH reordering. */
+        uint32_t triangle_index;
+    } OxideRayHit;
+
+    /** Finds the nearest hit on either face using the mesh pivot and world transform.
+     * Direction must be finite and nonzero; it is normalized internally. Origin and
+     * transform must be finite. max_distance is an inclusive nonnegative world-space
+     * limit (INFINITY for unlimited). Degenerate triangles/coplanar rays miss.
+     * Both output pointers must be non-NULL. On success found is 0 or 1; hit is zeroed
+     * on a miss. Errors leave outputs unchanged. Equal-distance ties use the lowest
+     * original triangle index. No resource is created or returned.
+     */
+    OXIDE_API OxideStatus oxide_collision_raycast(OxideMeshHandle mesh,
+        OxideTransform transform, OxideVec3 origin, OxideVec3 direction,
+        float max_distance, OxideRayHit *hit, uint8_t *found);
+
     /* ============================================================
  * Input
  * ============================================================ */

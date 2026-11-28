@@ -1,4 +1,4 @@
-//! Transformed triangle-mesh collision and containment queries.
+//! Transformed triangle-mesh collision, containment, and ray queries.
 
 mod aabb;
 mod bvh;
@@ -9,3 +9,6 @@ mod triangle;
 
 mod query;
 pub use query::collides;
+
+mod raycast;
+pub use raycast::{RayHit, raycast};

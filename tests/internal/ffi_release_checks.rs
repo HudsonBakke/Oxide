@@ -41,3 +41,24 @@ fn allocation_estimates_validate_handles_and_track_texture_storage() {
     assert!(small_bytes > 0);
     assert_eq!(oxide_material_destroy(material), OxideStatus::Ok);
 }
+
+#[test]
+fn raycast_abi_validates_outputs_handles_and_clears_misses() {
+    use crate::{collision::RayHit, ffi::{collision::oxide_collision_raycast, resources::*}, math::{Transform, Vec3}};
+    let mesh = crate::graphics::Mesh::new(vec![],vec![]);
+    let handle = insert_mesh(mesh);
+    let mut hit = RayHit { distance: 42.0, ..Default::default() };
+    let mut found = 99;
+    let mut transform = Transform::new();
+    // Empty mesh has an origin pivot and no intersections.
+    transform.set_position(Vec3::default());
+    let direction = Vec3::new(0.0,0.0,1.0);
+    assert_eq!(oxide_collision_raycast(handle,transform,Vec3::default(),direction,10.0,std::ptr::null_mut(),&mut found),OxideStatus::InvalidArgument);
+    assert_eq!(found,99);
+    assert_eq!(oxide_collision_raycast(handle,transform,Vec3::default(),direction,10.0,&mut hit,&mut found),OxideStatus::Ok);
+    assert_eq!(found,0); assert_eq!(hit,RayHit::default());
+    assert_eq!(oxide_mesh_destroy(handle),OxideStatus::Ok);
+    found = 77;
+    assert_eq!(oxide_collision_raycast(handle,transform,Vec3::default(),direction,10.0,&mut hit,&mut found),OxideStatus::InvalidArgument);
+    assert_eq!(found,77);
+}

@@ -8,6 +8,7 @@ const SAH_BIN_COUNT: usize = 16;
 #[derive(Debug, Clone, Copy)]
 struct TriangleInfo {
     indices: [u32; 3],
+    original_index: u32,
     bounds: Aabb,
     centroid: Vec3,
 }
@@ -57,6 +58,7 @@ pub(super) struct Bvh {
 
     // Triangle index triplets arranged in leaf order.
     pub ordered_triangles: Vec<[u32; 3]>,
+    pub ordered_triangle_ids: Vec<u32>,
 }
 
 impl Bvh {
@@ -70,7 +72,7 @@ impl Bvh {
 
         let mut triangles = Vec::with_capacity(mesh.indices().len() / 3);
 
-        for indices in mesh.indices().chunks_exact(3) {
+        for (original_index, indices) in mesh.indices().chunks_exact(3).enumerate() {
             let i0 = indices[0] as usize;
             let i1 = indices[1] as usize;
             let i2 = indices[2] as usize;
@@ -88,6 +90,7 @@ impl Bvh {
 
             triangles.push(TriangleInfo {
                 indices: [indices[0], indices[1], indices[2]],
+                original_index: original_index as u32,
 
                 bounds,
                 centroid: bounds.centroid(),
@@ -98,6 +101,7 @@ impl Bvh {
             return Self {
                 nodes: Vec::new(),
                 ordered_triangles: Vec::new(),
+                ordered_triangle_ids: Vec::new(),
             };
         }
 
@@ -105,6 +109,7 @@ impl Bvh {
             nodes: Vec::with_capacity(triangles.len() * 2),
 
             ordered_triangles: Vec::with_capacity(triangles.len()),
+            ordered_triangle_ids: Vec::with_capacity(triangles.len()),
         };
 
         bvh.build_node(&mut triangles);
@@ -181,6 +186,7 @@ impl Bvh {
 
         for triangle in triangles {
             self.ordered_triangles.push(triangle.indices);
+            self.ordered_triangle_ids.push(triangle.original_index);
         }
 
         self.nodes[node_index as usize] = BvhNode {

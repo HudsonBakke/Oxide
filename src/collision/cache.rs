@@ -8,6 +8,7 @@ use super::bvh::Bvh;
 #[derive(Default)]
 pub(crate) struct MeshCollisionCache {
     tree: OnceLock<Arc<Bvh>>,
+    raycast_valid: OnceLock<bool>,
 }
 impl fmt::Debug for MeshCollisionCache {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -18,7 +19,16 @@ impl MeshCollisionCache {
     fn get(&self, mesh: &Mesh) -> Arc<Bvh> {
         Arc::clone(self.tree.get_or_init(|| Arc::new(Bvh::build(mesh))))
     }
-    pub(crate) fn invalidate(&mut self) { self.tree.take(); }
+    pub(super) fn raycast_tree(&self, mesh: &Mesh) -> crate::OxideResult<Arc<Bvh>> {
+        let valid = self.raycast_valid.get_or_init(|| {
+            mesh.indices().len() % 3 == 0
+                && mesh.indices().iter().all(|&i| (i as usize) < mesh.vertices().len())
+                && mesh.vertices().iter().all(|v| v.position.x.is_finite() && v.position.y.is_finite() && v.position.z.is_finite())
+        });
+        if !*valid { return Err(crate::OxideError::InvalidArgument { argument: "mesh", message: "requires finite positions and valid triangle indices" }); }
+        Ok(self.get(mesh))
+    }
+    pub(crate) fn invalidate(&mut self) { self.tree.take(); self.raycast_valid.take(); }
 }
 pub(super) fn bvhs_for(mesh_a: &Mesh, mesh_b: &Mesh) -> (Arc<Bvh>, Arc<Bvh>) {
     (mesh_a.collision_cache().get(mesh_a), mesh_b.collision_cache().get(mesh_b))

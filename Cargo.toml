@@ -65,3 +65,7 @@ path = "examples/rust/monitors.rs"
 [[example]]
 name = "menus"
 path = "examples/rust/menus.rs"
+
+[[example]]
+name = "raycasting"
+path = "examples/rust/raycasting.rs"
