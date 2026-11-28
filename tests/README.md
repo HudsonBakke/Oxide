@@ -77,3 +77,5 @@ Application lifecycle checks cover exit between callbacks, callback panic payloa
 Resource-lifetime checks cover mesh-owned BVH release/invalidation and shared threaded queries, C# SafeHandle pinning, internal release fault injection, automatic C#/Python collection (including Python cycles), and the absence of public asset cleanup APIs, stale native tokens, and asset/loader independence. Run `python tests/python_resources.py` with the other native binding checks.
 
 Raycasting checks cover nearest hits, BVH ordering, original triangle IDs, transforms/pivots/reflections, finite segments, numerical edge cases, geometry edits, and ABI errors. Rust tests run with the main suite; C# checks run through `tests/csharp`, and `python tests/python_raycast.py` runs through the binding suite.
+
+Open raycasting tests also verify a spatial index across draw instances, nearest-hit equivalence, shared-mesh instance IDs, geometry snapshots, completed-frame replacement, source ownership, and session/thread isolation.

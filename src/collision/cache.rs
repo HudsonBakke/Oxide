@@ -28,6 +28,12 @@ impl MeshCollisionCache {
         if !*valid { return Err(crate::OxideError::InvalidArgument { argument: "mesh", message: "requires finite positions and valid triangle indices" }); }
         Ok(self.get(mesh))
     }
+    // Internal drawn snapshots have identical immutable geometry. Share the
+    // already validated tree; either owner's later edits invalidate only its cache.
+    pub(super) fn seed_snapshot(&self, tree: Arc<Bvh>) {
+        let _ = self.raycast_valid.set(true);
+        let _ = self.tree.set(tree);
+    }
     pub(crate) fn invalidate(&mut self) { self.tree.take(); self.raycast_valid.take(); }
 }
 pub(super) fn bvhs_for(mesh_a: &Mesh, mesh_b: &Mesh) -> (Arc<Bvh>, Arc<Bvh>) {

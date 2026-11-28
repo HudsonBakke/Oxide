@@ -122,7 +122,11 @@ impl DrawWorld {
         let Some(root) = tree.nodes.first() else { return; };
         let pivot = mesh.pivot();
         let key = (mesh.identity(),mesh.vertex_generation(),mesh.index_generation(),[pivot.x.to_bits(),pivot.y.to_bits(),pivot.z.to_bits()]);
-        let geometry = self.cache.entry(key).or_insert_with(|| Arc::new(mesh.clone()));
+        let geometry = self.cache.entry(key).or_insert_with(|| {
+            let snapshot=mesh.clone();
+            snapshot.collision_cache().seed_snapshot(Arc::clone(&tree));
+            Arc::new(snapshot)
+        });
         self.used.insert(key);
         let (low,high) = transformed_bounds(&root.bounds,&matrix);
         self.pending.push(Instance {mesh: Arc::clone(geometry), mesh_id: mesh.identity(), instance_id,

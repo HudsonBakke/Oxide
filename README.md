@@ -155,4 +155,4 @@ See the [1.0 readiness checklist](docs/release-checklist.md) for the agreed impl
 
 Assets and content managers use automatic ownership in every language binding. Declare ordinary variables; no resource cleanup code is required. See [automatic resource ownership](docs/resources.md#automatic-ownership-in-language-bindings).
 
-Raycasting is available in Rust, C#, Python, and the C ABI. See [ray queries and picking examples](docs/raycasting.md).
+Per-mesh and automatic DrawMesh world raycasting are available in Rust, C#, Python, and the C ABI. See [ray queries and picking examples](docs/raycasting.md).

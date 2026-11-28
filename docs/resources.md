@@ -102,3 +102,13 @@ its tree until that query ends. There is no global cache left accumulating BVHs
 from unloaded scenes. Repeated load/collide/drop, mutation, cross-thread sharing,
 automatic managed collection, native stale-handle rejection, and GPU in-flight ownership
 regressions all live under `tests/` and run in Windows CI.
+
+## Open raycast snapshots
+
+Successful DrawMesh submissions retain CPU geometry snapshots for open raycasts.
+Snapshots are reused while geometry/pivot versions are unchanged and replaced at
+completed-frame boundaries. Native snapshots retain their own geometry; managed
+bindings also keep the original mesh wrapper for result identity across the frame
+boundary. Dropping a game or omitting meshes from later frames retires this state
+automatically. A retained hit can retain its mesh, like any ordinary reference.
+No world registration or manual cleanup is required.
