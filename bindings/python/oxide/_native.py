@@ -117,6 +117,13 @@ def _find_library() -> Path:
 
         raise RuntimeError(f"OXIDE_LIBRARY does not exist: {path}")
 
+    # Bundled distributions need no repository checkout or environment variable.
+    from ._paths import application_directory
+    for candidate in (Path(__file__).resolve().parent / "oxide.dll",
+                      application_directory() / "oxide.dll"):
+        if candidate.is_file():
+            return candidate
+
     # Development-tree fallback.
     #
     # _native.py:

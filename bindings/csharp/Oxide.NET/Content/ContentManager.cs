@@ -13,36 +13,35 @@ public sealed class ContentManager
 {
     private readonly ContentManagerSafeHandle _handle;
 
-    /// <summary>Creates a loader using the default target/oxide-content cache, or a supplied cache directory.</summary>
-    public ContentManager()
-    {
-        NativeMethods.Check(
-            NativeMethods.oxide_content_manager_create(out NativeContentManagerHandle handle));
+    /// <summary>Creates an automatically managed loader rooted at the game location, using a user-writable cache.</summary>
+    public ContentManager() : this(null,null) { }
 
-        _handle = new ContentManagerSafeHandle(handle);
+    /// <summary>Creates a loader with an explicit disposable-cache directory; relative paths are captured now.</summary>
+    public ContentManager(string cacheDirectory) : this(cacheDirectory,null) { }
+
+    /// <summary>Creates a loader with optional cache and game-root overrides. Ordinary games need neither.</summary>
+    public ContentManager(string? cacheDirectory = null, string? rootDirectory = null)
+    {
+        RootDirectory=rootDirectory is null ? AssetPaths.GameRoot() : Path.GetFullPath(rootDirectory);
+        NativeContentManagerHandle handle;
+        if(cacheDirectory is null)
+        {
+            NativeMethods.Check(NativeMethods.oxide_content_manager_create(out handle));
+        }
+        else
+        {
+            ArgumentException.ThrowIfNullOrEmpty(cacheDirectory);
+            IntPtr nativePath=Marshal.StringToCoTaskMemUTF8(Path.GetFullPath(cacheDirectory));
+            try { NativeMethods.Check(NativeMethods.oxide_content_manager_create_with_cache_directory(nativePath,out handle)); }
+            finally { Marshal.FreeCoTaskMem(nativePath); }
+        }
+        _handle=new ContentManagerSafeHandle(handle);
     }
 
-    /// <summary>Creates a loader using the default target/oxide-content cache, or a supplied cache directory.</summary>
-    public ContentManager(string cacheDirectory)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(cacheDirectory);
+    /// <summary>Absolute game directory used for relative asset paths; independent of later working-directory changes.</summary>
+    public string RootDirectory { get; }
 
-        IntPtr nativePath = Marshal.StringToCoTaskMemUTF8(cacheDirectory);
-
-        try
-        {
-            NativeMethods.Check(NativeMethods.oxide_content_manager_create_with_cache_directory(
-                nativePath, out NativeContentManagerHandle handle));
-
-            _handle = new ContentManagerSafeHandle(handle);
-        }
-        finally
-        {
-            Marshal.FreeCoTaskMem(nativePath);
-        }
-    }
-
-    /// <summary>Directory containing disposable compiled asset caches; relative paths use the working directory.</summary>
+    /// <summary>Directory containing disposable compiled asset caches; defaults to per-user writable storage.</summary>
     public unsafe string CacheDirectory
     {
         get {
@@ -80,6 +79,7 @@ public sealed class ContentManager
         where T : IContentAsset
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
+        path=Path.GetFullPath(path,RootDirectory);
 
         if (string.IsNullOrEmpty(subObject))
         {

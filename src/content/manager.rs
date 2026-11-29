@@ -15,26 +15,45 @@ use super::{
 #[derive(Debug)]
 pub struct ContentManager {
     cache_directory: PathBuf,
+    root_directory: PathBuf,
 }
 
 impl ContentManager {
     /// Creates a content manager using Oxide's default
-    /// compiled-content cache directory.
+    /// user-writable compiled-content cache directory.
     pub fn new() -> Self {
         Self {
-            cache_directory: PathBuf::from("target/oxide-content"),
+            cache_directory: super::paths::default_cache(),
+            root_directory: super::paths::application_root(),
         }
     }
 
     /// Creates a content manager with a custom compiled-content
-    /// cache directory.
+    /// cache directory. Relative paths are captured at construction.
     pub fn with_cache_directory(path: impl Into<PathBuf>) -> Self {
         Self {
-            cache_directory: path.into(),
+            cache_directory: super::paths::absolute(path.into()),
+            root_directory: super::paths::application_root(),
         }
     }
 
-    /// Loads Audio, Mesh, Material, or Texture from a source path relative to the working directory.
+    /// Creates a loader rooted at the supplied game directory, with a user-writable cache.
+    /// Relative roots are captured against the working directory at construction.
+    pub fn with_root_directory(root: impl Into<PathBuf>) -> Self {
+        Self { root_directory: super::paths::absolute(root.into()), ..Self::new() }
+    }
+
+    /// Creates a loader with explicit asset root and disposable-cache directories.
+    /// Relative directories are captured against the working directory at construction.
+    pub fn with_directories(root: impl Into<PathBuf>, cache: impl Into<PathBuf>) -> Self {
+        Self { root_directory: super::paths::absolute(root.into()),
+            cache_directory: super::paths::absolute(cache.into()) }
+    }
+
+    /// Absolute directory against which relative load paths are resolved.
+    pub fn root_directory(&self) -> &Path { &self.root_directory }
+
+    /// Loads Audio, Mesh, Material, or Texture from a source path relative to this loader's game directory.
     ///
     /// Multiple compatible glTF objects require load_sub. Missing or stale caches
     /// are rebuilt from source; cache-write failures do not prevent a valid load.
@@ -64,6 +83,9 @@ impl ContentManager {
         requested_path: &Path,
         subobject: &str,
     ) -> ContentResult<T> {
+        let resolved_path = if requested_path.is_absolute() { requested_path.to_path_buf() }
+            else { self.root_directory.join(requested_path) };
+        let requested_path = resolved_path.as_path();
         if !requested_path.exists() {
             return Err(ContentError::FileNotFound {
                 path: requested_path.to_path_buf(),

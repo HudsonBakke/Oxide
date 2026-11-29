@@ -8,7 +8,9 @@
   <ItemGroup>
     <ProjectReference Include="../../bindings/csharp/Oxide.NET/Oxide.NET.csproj" />
   </ItemGroup>
-  <Target Name="CopyOxideNative" AfterTargets="Build">
-    <Copy SourceFiles="$(MSBuildProjectDirectory)/../../target/debug/oxide.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
-  </Target>
+  <PropertyGroup>
+    <OxideAssetsDirectory>$(MSBuildProjectDirectory)/../../assets</OxideAssetsDirectory>
+    <OxideNativeLibrary>$(MSBuildProjectDirectory)/../../target/debug/oxide.dll</OxideNativeLibrary>
+  </PropertyGroup>
+  <Import Project="../../bindings/csharp/Oxide.NET/build/Oxide.Content.targets" />
 </Project>

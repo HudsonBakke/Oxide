@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <OxideAssetsDirectory>$(MSBuildThisFileDirectory)../../assets</OxideAssetsDirectory>
+    <OxideNativeLibrary>$(MSBuildThisFileDirectory)../../target/debug/oxide.dll</OxideNativeLibrary>
+    <OxideNativeLibrary Condition="'$(Configuration)' == 'Release' and Exists('$(MSBuildThisFileDirectory)../../target/release/oxide.dll')">$(MSBuildThisFileDirectory)../../target/release/oxide.dll</OxideNativeLibrary>
+  </PropertyGroup>
+  <Import Project="../../bindings/csharp/Oxide.NET/build/Oxide.Content.targets" />
+</Project>

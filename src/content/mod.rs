@@ -6,6 +6,7 @@ mod error;
 mod format;
 mod importers;
 mod manager;
+pub(crate) mod paths;
 mod metadata;
 
 pub use asset::ContentAsset;

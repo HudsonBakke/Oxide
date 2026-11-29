@@ -596,14 +596,21 @@ class ContentManager(_OwnedResource):
     def __init__(
         self,
         cache_directory: str | PathLike[str] | None = None,
+        *, root_directory: str | PathLike[str] | None = None,
     ) -> None:
-        """Creates a loader using the default target/oxide-content cache, or a supplied cache directory."""
+        """Creates an automatically managed loader rooted at the game location.
+
+        Optional root/cache overrides are captured at construction; ordinary games need neither.
+        """
+        from pathlib import Path
+        from ._paths import game_root
+        self._root_directory=Path(root_directory).resolve() if root_directory is not None else game_root()
         handle = _native.NativeContentManagerHandle()
 
         if cache_directory is None:
             status = _native.lib.oxide_content_manager_create(ctypes.byref(handle))
         else:
-            path = str(cache_directory).encode("utf-8")
+            path = str(Path(cache_directory).resolve()).encode("utf-8")
 
             status = _native.lib.oxide_content_manager_create_with_cache_directory(
                 path,
@@ -614,8 +621,13 @@ class ContentManager(_OwnedResource):
         self._attach_handle(handle)
 
     @property
+    def root_directory(self) -> str:
+        """Absolute game directory used for relative asset paths, independent of later directory changes."""
+        return str(self._root_directory)
+
+    @property
     def cache_directory(self) -> str:
-        """Directory containing disposable compiled asset caches; relative paths use the working directory."""
+        """Directory containing disposable compiled asset caches; defaults to per-user writable storage."""
         length = ctypes.c_size_t()
 
         _native.check(
@@ -647,6 +659,12 @@ class ContentManager(_OwnedResource):
 
         Raises ContentError for import/I/O failures; unsupported asset types raise TypeError.
         """
+        from pathlib import Path
+        if "\0" in str(path):
+            raise ValueError("asset path cannot contain NUL")
+        path=Path(path)
+        if not path.is_absolute():
+            path=self._root_directory/path
         encoded_path = str(path).encode("utf-8")
 
         if asset_type is Mesh:

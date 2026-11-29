@@ -21,3 +21,5 @@ mod ffi;
 #[path = "../src/platform/mod.rs"]
 mod platform;
 pub use error::{OxideError, OxideResult};
+#[path = "internal/content_paths.rs"]
+mod content_paths;

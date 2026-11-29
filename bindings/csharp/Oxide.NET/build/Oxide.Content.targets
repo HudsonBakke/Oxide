@@ -1,0 +1,40 @@
+<Project>
+  <PropertyGroup>
+    <OxideAssetsDirectory Condition="'$(OxideAssetsDirectory)' == ''">$(MSBuildProjectDirectory)/assets</OxideAssetsDirectory>
+  </PropertyGroup>
+  <Target Name="OxideCollectGameContent">
+    <PropertyGroup>
+      <_OxideSource>$([System.IO.Path]::GetFullPath('$(OxideAssetsDirectory)'))</_OxideSource>
+    </PropertyGroup>
+    <ItemGroup>
+      <_OxideAssets Remove="@(_OxideAssets)" />
+      <_OxideAssets Include="$(OxideAssetsDirectory)/**/*" />
+    </ItemGroup>
+  </Target>
+  <Target Name="OxideCopyGameContent" AfterTargets="Build" DependsOnTargets="OxideCollectGameContent" Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
+    <PropertyGroup>
+      <_OxideDestination>$([System.IO.Path]::GetFullPath('$(TargetDir)assets'))</_OxideDestination>
+    </PropertyGroup>
+    <Error Condition="$([System.IO.Path]::GetRelativePath('$(_OxideSource)', '$(_OxideDestination)')) == '.'" Text="Oxide asset source must be separate from generated build output." />
+    <Error Condition="Exists('$(_OxideDestination)') and !Exists('$(_OxideDestination)/.oxide-assets')" Text="Refusing to replace an asset output directory not created by Oxide. Choose a clean build output directory." />
+    <RemoveDir Directories="$(_OxideDestination)" />
+    <MakeDir Directories="$(_OxideDestination)" />
+    <Copy SourceFiles="@(_OxideAssets)" DestinationFiles="@(_OxideAssets->'$(TargetDir)assets/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <WriteLinesToFile File="$(_OxideDestination)/.oxide-assets" Lines="Oxide managed asset output v1" Overwrite="true" />
+    <WriteLinesToFile File="$(TargetDir)oxide.game" Lines="Oxide game content root v1" Overwrite="true" />
+    <Copy SourceFiles="$(OxideNativeLibrary)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'$(OxideNativeLibrary)' != ''" />
+  </Target>
+  <Target Name="OxidePublishGameContent" AfterTargets="Publish" DependsOnTargets="OxideCollectGameContent" Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
+    <PropertyGroup>
+      <_OxidePublishDestination>$([System.IO.Path]::GetFullPath('$(PublishDir)assets'))</_OxidePublishDestination>
+    </PropertyGroup>
+    <Error Condition="$([System.IO.Path]::GetRelativePath('$(_OxideSource)', '$(_OxidePublishDestination)')) == '.'" Text="Oxide assets cannot be published over their source directory." />
+    <Error Condition="Exists('$(_OxidePublishDestination)') and !Exists('$(_OxidePublishDestination)/.oxide-assets')" Text="Refusing to replace an asset publish directory not created by Oxide. Choose a clean publish directory." />
+    <RemoveDir Directories="$(_OxidePublishDestination)" />
+    <MakeDir Directories="$(_OxidePublishDestination)" />
+    <Copy SourceFiles="@(_OxideAssets)" DestinationFiles="@(_OxideAssets->'$(PublishDir)assets/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <WriteLinesToFile File="$(_OxidePublishDestination)/.oxide-assets" Lines="Oxide managed asset output v1" Overwrite="true" />
+    <WriteLinesToFile File="$(PublishDir)oxide.game" Lines="Oxide game content root v1" Overwrite="true" />
+    <Copy SourceFiles="$(OxideNativeLibrary)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" Condition="'$(OxideNativeLibrary)' != ''" />
+  </Target>
+</Project>

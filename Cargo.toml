@@ -69,3 +69,7 @@ path = "examples/rust/menus.rs"
 [[example]]
 name = "raycasting"
 path = "examples/rust/raycasting.rs"
+
+[[bin]]
+name = "oxide-deploy"
+path = "src/bin/oxide-deploy.rs"

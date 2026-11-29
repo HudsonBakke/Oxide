@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <OxideNativeLibrary>$(MSBuildThisFileDirectory)../../../target/debug/oxide.dll</OxideNativeLibrary>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../../bindings/csharp/Oxide.NET/Oxide.NET.csproj" /></ItemGroup>
+  <Import Project="../../../bindings/csharp/Oxide.NET/build/Oxide.Content.targets" />
+</Project>

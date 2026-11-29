@@ -82,7 +82,7 @@ jobs:
         run: exit 1
 
       - name: Build native DLL and every Rust example
-        run: cargo build --locked --lib --examples
+        run: cargo build --locked --lib --examples --bins
 
       - name: Build and check C# bindings and every example
         id: dotnet_check
@@ -114,4 +114,12 @@ jobs:
 
       - name: 'Python failure: ${{ steps.python_check.outputs.detail }}'
         if: failure() && steps.python_check.outcome == 'failure'
+        run: exit 1
+
+      - name: Verify relocated CSharp and Python deployments
+        id: deployment_check
+        run: python tests/run_deployment_checks.py
+
+      - name: 'Deployment failure: ${{ steps.deployment_check.outputs.detail }}'
+        if: failure() && steps.deployment_check.outcome == 'failure'
         run: exit 1
