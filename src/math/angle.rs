@@ -8,6 +8,8 @@ pub struct Angle {
 }
 
 impl Angle {
+    pub(crate) const ABI_FIELD_OFFSETS: &'static [u32] = &[std::mem::offset_of!(Self, radians) as u32];
+
     /// An angle of zero radians.
     pub const ZERO: Self = Self { radians: 0.0 };
 

@@ -20,21 +20,21 @@ public struct SpotLight : ILightSource
     /// <summary>Creates a cone light; requires a nonzero direction, non-negative intensity, and half-angle in (0, pi) radians.</summary>
     public SpotLight(Vec3 position, Vec3 direction, Angle angle, Color color, float intensity, bool castsShadows = false)
     {
-        if (direction.Length <= 1.0e-6f)
+        if (!float.IsFinite(direction.Length) || direction.Length <= 1.0e-6f)
         {
             throw new ArgumentException("Spot light direction cannot be zero.", nameof(direction));
         }
 
-        if (angle.AsRadians <= 0.0f || angle.AsRadians >= MathF.PI)
+        if (!float.IsFinite(angle.AsRadians) || angle.AsRadians <= 0.0f || angle.AsRadians >= MathF.PI)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(angle), "Spot light angle must be between 0 and pi radians.");
         }
 
-        if (intensity < 0.0f)
+        if (!float.IsFinite(intensity) || intensity < 0.0f)
         {
             throw new ArgumentOutOfRangeException(nameof(intensity),
-                                                  "Light intensity cannot be negative.");
+                                                  "Light intensity must be finite and nonnegative.");
         }
 
         _position = position;
@@ -62,7 +62,7 @@ public struct SpotLight : ILightSource
 
         set
         {
-            if (value.Length <= 1.0e-6f)
+            if (!float.IsFinite(value.Length) || value.Length <= 1.0e-6f)
             {
                 throw new ArgumentException("Spot light direction cannot be zero.", nameof(value));
             }
@@ -77,7 +77,7 @@ public struct SpotLight : ILightSource
 
         set
         {
-            if (value.AsRadians <= 0.0f || value.AsRadians >= MathF.PI)
+            if (!float.IsFinite(value.AsRadians) || value.AsRadians <= 0.0f || value.AsRadians >= MathF.PI)
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(value), "Spot light angle must be between 0 and pi radians.");
@@ -100,10 +100,10 @@ public struct SpotLight : ILightSource
 
         set
         {
-            if (value < 0.0f)
+            if (!float.IsFinite(value) || value < 0.0f)
             {
                 throw new ArgumentOutOfRangeException(nameof(value),
-                                                      "Light intensity cannot be negative.");
+                                                      "Light intensity must be finite and nonnegative.");
             }
 
             _intensity = value;

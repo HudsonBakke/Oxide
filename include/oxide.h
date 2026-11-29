@@ -57,9 +57,59 @@ extern "C"
     } OxideStatus;
 
     /**
- * @brief Returns the last diagnostic for the calling thread. The borrowed UTF-8 string is valid until the next error on that thread; do not free it.
+ * @brief Returns the last diagnostic for the calling thread. The borrowed UTF-8 string remains valid until another call changes the thread diagnostic; do not free it. Ordinary status calls clear the previous diagnostic on entry; successful destruction preserves it for automatic cleanup.
  */
     OXIDE_API const char *oxide_last_error_message(void);
+
+    /** Exact native binding contract revision, independent of package SemVer. */
+#define OXIDE_ABI_VERSION 1u
+    /** Pure bootstrap query; does not alter the calling thread's diagnostic. */
+    OXIDE_API uint32_t oxide_abi_version(void);
+
+    /** Stable wire-type identifiers for binding implementers. */
+    typedef enum OxideAbiType {
+        OXIDE_ABI_ANGLE = 1,
+        OXIDE_ABI_VEC2 = 2,
+        OXIDE_ABI_VEC3 = 3,
+        OXIDE_ABI_VEC4 = 4,
+        OXIDE_ABI_QUATERNION = 5,
+        OXIDE_ABI_RECT = 6,
+        OXIDE_ABI_TRANSFORM = 7,
+        OXIDE_ABI_RECT3D = 8,
+        OXIDE_ABI_COLOR = 9,
+        OXIDE_ABI_VERTEX = 10,
+        OXIDE_ABI_SHADOWSETTINGS = 11,
+        OXIDE_ABI_POINTLIGHT = 12,
+        OXIDE_ABI_SPOTLIGHT = 13,
+        OXIDE_ABI_DIRECTIONALLIGHT = 14,
+        OXIDE_ABI_GAMETIME = 15,
+        OXIDE_ABI_APPCONFIG = 16,
+        OXIDE_ABI_GAMECALLBACKS = 17,
+        OXIDE_ABI_GRAPHICSHANDLE = 18,
+        OXIDE_ABI_CAMERAHANDLE = 19,
+        OXIDE_ABI_CONTENTMANAGERHANDLE = 20,
+        OXIDE_ABI_MESHHANDLE = 21,
+        OXIDE_ABI_MATERIALHANDLE = 22,
+        OXIDE_ABI_TEXTUREHANDLE = 23,
+        OXIDE_ABI_KEYBOARDSTATE = 24,
+        OXIDE_ABI_MOUSESTATE = 25,
+        OXIDE_ABI_DRAW2DOPTIONS = 26,
+        OXIDE_ABI_AUDIOSETTINGSVALUES = 27,
+        OXIDE_ABI_RAYHIT = 28,
+        OXIDE_ABI_WORLDRAYHIT = 29,
+        OXIDE_ABI_ABITYPEINFO = 30,
+    } OxideAbiType;
+    /** Native wire layout; offsets follow declaration order in this header. */
+    typedef struct OxideAbiTypeInfo {
+        uint32_t size;
+        uint32_t alignment;
+        uint32_t field_count;
+        uint32_t field_offsets[16];
+    } OxideAbiTypeInfo;
+    /** Writes layout metadata for an OxideAbiType ID. Invalid ID/null output is
+     * INVALID_ARGUMENT; errors leave output unchanged. Binding tooling only.
+     */
+    OXIDE_API OxideStatus oxide_abi_type_info(uint32_t type_id, OxideAbiTypeInfo *result);
 
     /* ============================================================
  * Math types
@@ -430,7 +480,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
 
     /**
  * @brief Creates a camera at the origin with identity rotation, a 60-degree vertical field of view, and clipping distances 0.1 and 1000. Writes a new owned handle on success.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_camera_create(OxideCameraHandle *result);
@@ -445,7 +495,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Position in world space.
  * @param camera Live camera handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_camera_get_position(OxideCameraHandle camera, OxideVec3 *result);
@@ -470,7 +520,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Orientation quaternion; assigned values are normalized.
  * @param camera Live camera handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_camera_get_rotation(OxideCameraHandle camera,
@@ -523,7 +573,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Vertical perspective field of view; use an angle strictly between zero and pi radians.
  * @param camera Live camera handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_camera_get_field_of_view(OxideCameraHandle camera,
@@ -541,7 +591,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Distance from the camera to the near clipping plane in world units.
  * @param camera Live camera handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_camera_get_near_plane(OxideCameraHandle camera, float *result);
@@ -549,7 +599,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Distance from the camera to the far clipping plane in world units.
  * @param camera Live camera handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_camera_get_far_plane(OxideCameraHandle camera, float *result);
@@ -571,7 +621,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Rectangle covering the entire render surface in physical pixels.
  * @param graphics Borrowed rendering handle, valid only during the current draw callback.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_graphics_full_rect(OxideGraphicsHandle graphics, OxideRect *result);
@@ -716,7 +766,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
 
     /**
  * @brief Creates a loader using the default target/oxide-content cache, or a supplied cache directory. Writes a new owned handle on success.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_manager_create(OxideContentManagerHandle *result);
@@ -724,7 +774,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Creates an owned content manager with a caller-selected cache directory.
  * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_manager_create_with_cache_directory(
@@ -740,7 +790,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Writes the UTF-8 cache-directory byte length, excluding its terminating NUL.
  * @param manager Live content-manager handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus
@@ -764,7 +814,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @brief Loads an owned mesh handle from a source file; multiple compatible glTF objects require a named-subobject load.
  * @param manager Live content-manager handle.
  * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_load_mesh(OxideContentManagerHandle manager,
@@ -775,7 +825,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @param manager Live content-manager handle.
  * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
  * @param subobject Nonempty NUL-terminated UTF-8 glTF object name, unique within the selected asset category.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_load_mesh_sub(OxideContentManagerHandle manager,
@@ -786,7 +836,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @brief Loads an owned material handle from a source file; multiple compatible glTF objects require a named-subobject load.
  * @param manager Live content-manager handle.
  * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_load_material(OxideContentManagerHandle manager,
@@ -798,7 +848,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @param manager Live content-manager handle.
  * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
  * @param subobject Nonempty NUL-terminated UTF-8 glTF object name, unique within the selected asset category.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_load_material_sub(OxideContentManagerHandle manager,
@@ -809,7 +859,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @brief Loads an owned texture handle from a source file; multiple compatible glTF objects require a named-subobject load.
  * @param manager Live content-manager handle.
  * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_load_texture(OxideContentManagerHandle manager,
@@ -820,7 +870,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @param manager Live content-manager handle.
  * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
  * @param subobject Nonempty NUL-terminated UTF-8 glTF object name, unique within the selected asset category.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_content_load_texture_sub(OxideContentManagerHandle manager,
@@ -837,7 +887,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @param vertex_count Number of vertices in the input array.
  * @param indices Array of triangle vertex indices; may be NULL only when the count is zero.
  * @param index_count Number of indices in the input array; triangles use groups of three.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mesh_create(const OxideVertex *vertices, size_t vertex_count,
@@ -863,7 +913,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Number of vertices in the mesh.
  * @param mesh Live mesh handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mesh_vertex_count(OxideMeshHandle mesh, size_t *result);
@@ -871,7 +921,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Number of vertex indices; each group of three describes a triangle.
  * @param mesh Live mesh handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mesh_index_count(OxideMeshHandle mesh, size_t *result);
@@ -879,7 +929,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Model-space point placed at the transform's position when drawing or attaching this mesh.
  * @param mesh Live mesh handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mesh_get_pivot(OxideMeshHandle mesh, OxideVec3 *result);
@@ -902,7 +952,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Normalized forward direction of the mesh's model-space attachment frame.
  * @param mesh Live mesh handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mesh_get_direction(OxideMeshHandle mesh, OxideVec3 *result);
@@ -918,7 +968,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Normalized model-space reference axis perpendicular to the attachment direction.
  * @param mesh Live mesh handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mesh_get_reference(OxideMeshHandle mesh, OxideVec3 *result);
@@ -934,7 +984,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Normalized side axis computed from direction cross reference.
  * @param mesh Live mesh handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mesh_get_side(OxideMeshHandle mesh, OxideVec3 *result);
@@ -1006,7 +1056,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @param height Height in pixels.
  * @param pixels Row-major RGBA8 bytes, copied by the call; may be NULL only for an empty input.
  * @param pixel_count Number of input bytes; must equal width * height * 4.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_texture_create_rgba(uint32_t width, uint32_t height,
@@ -1016,7 +1066,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Creates an opaque or translucent 1x1 RGBA8 texture, clamping color channels to [0, 1].
  * @param color Floating-point RGBA color.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_texture_solid(OxideColor color, OxideTextureHandle *result);
@@ -1024,7 +1074,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Texture width in pixels.
  * @param texture Live texture handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_texture_width(OxideTextureHandle texture, uint32_t *result);
@@ -1032,7 +1082,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Texture height in pixels.
  * @param texture Live texture handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_texture_height(OxideTextureHandle texture, uint32_t *result);
@@ -1044,7 +1094,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Creates an owned texture handle referring to the material's immutable normal map; destroy this handle independently.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_normal_texture(OxideMaterialHandle material,
@@ -1060,7 +1110,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Finite multiplier applied to the normal map's XY components; zero disables perturbation.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_get_normal_strength(OxideMaterialHandle material,
@@ -1076,7 +1126,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief RGBA multiplier applied to the base-color texture.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_get_base_color(OxideMaterialHandle material,
@@ -1092,7 +1142,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Metallic factor in [0, 1]: zero is dielectric and one is metallic.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_get_metallic(OxideMaterialHandle material, float *result);
@@ -1106,7 +1156,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Perceptual roughness in [0, 1]: zero is smooth and one is fully rough.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_get_roughness(OxideMaterialHandle material, float *result);
@@ -1120,7 +1170,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief RGB color emitted by the surface, multiplied by emissive strength.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_get_emissive_color(OxideMaterialHandle material,
@@ -1136,7 +1186,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Finite, non-negative multiplier applied to the emissive color.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_get_emissive_strength(OxideMaterialHandle material,
@@ -1160,7 +1210,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Creates a material using a base-color texture, metallic factor zero, roughness one, and no emission. Writes a new owned handle on success.
  * @param texture Live texture handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_create(OxideTextureHandle texture,
@@ -1169,7 +1219,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Creates an untextured-looking material from a solid-color base texture.
  * @param color Floating-point RGBA color.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_solid(OxideColor color, OxideMaterialHandle *result);
@@ -1177,7 +1227,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Creates an owned texture handle referring to the material's immutable base image; destroy this handle independently.
  * @param material Live material handle.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_material_base_texture(OxideMaterialHandle material,
@@ -1197,7 +1247,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @param direction Nonzero desired world-space child direction.
  * @param rotation Additional twist about direction.
  * @param scale Component-wise child scale.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_transform_from_attachment(
@@ -1219,7 +1269,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * @param transform_a First mesh's world-space placement.
  * @param mesh_b Second live mesh handle.
  * @param transform_b Second mesh's world-space placement.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_collision_collides(OxideMeshHandle mesh_a,
@@ -1488,7 +1538,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
         uint64_t current_buttons;
         /** Previous-frame button bits, using the same layout as current_buttons. */
         uint64_t previous_buttons;
-        /** World-space light position. */
+        /** Cursor position in window-relative physical pixels. */
         OxideVec2 position;
         /** Raw mouse motion accumulated this frame in device-reported units. */
         OxideVec2 delta;
@@ -1498,14 +1548,14 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
 
     /**
  * @brief Writes current and previous physical key bitsets for this frame.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_keyboard_get_state(OxideKeyboardState *result);
 
     /**
  * @brief Writes current/previous button bits, physical-pixel position, raw delta, and scroll delta.
- * @param result [out] Non-NULL output pointer. Written on success; newly returned resource handles must be destroyed by the caller.
+ * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
     OXIDE_API OxideStatus oxide_mouse_get_state(OxideMouseState *result);
@@ -1588,7 +1638,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /** Audio source set settings. Output pointers must be non-null. */
     OXIDE_API OxideStatus oxide_audio_source_set_settings(OxideAudioSourceHandle handle, OxideAudioSettingsHandle settings_handle);
     /** Returns a new owned handle sharing this source's live settings; caller must destroy it. Output pointers must be non-null. */
-    OXIDE_API OxideStatus oxide_audio_source_get_settings(OxideAudioSettingsHandle handle, OxideAudioSettingsHandle *result);
+    OXIDE_API OxideStatus oxide_audio_source_get_settings(OxideAudioSourceHandle handle, OxideAudioSettingsHandle *result);
     /** Writes 0=stopped, 1=playing, 2=paused; reports output failures. Output pointers must be non-null. */
     OXIDE_API OxideStatus oxide_audio_source_get_state(OxideAudioSourceHandle handle, uint32_t *result);
     /** Audio source pause. Output pointers must be non-null. */

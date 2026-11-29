@@ -34,3 +34,14 @@ fn light_interface_supports_heterogeneous_dynamic_dispatch() {
         assert_eq!(light.shadow_settings().resolution, 1024);
     }
 }
+
+#[test]
+fn scalar_and_direction_validation_rejects_nonfinite_values() {
+    for value in [f32::NAN,f32::INFINITY,f32::NEG_INFINITY] {
+        assert!(PointLight::new(Vec3::default(),Color::WHITE,value).is_err());
+        assert!(DirectionalLight::new(Vec3::new(value,0.0,-1.0),Color::WHITE,1.0).is_err());
+        assert!(SpotLight::new(Vec3::default(),Vec3::new(0.0,0.0,-1.0),Angle::radians(value),Color::WHITE,1.0).is_err());
+        let mut light=PointLight::new(Vec3::default(),Color::WHITE,1.0).unwrap();
+        assert!(light.set_intensity(value).is_err()); assert_eq!(light.intensity(),1.0);
+    }
+}

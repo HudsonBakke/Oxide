@@ -12,6 +12,8 @@ pub struct Transform {
 }
 
 impl Transform {
+    pub(crate) const ABI_FIELD_OFFSETS: &'static [u32] = &[std::mem::offset_of!(Self, position) as u32, std::mem::offset_of!(Self, rotation) as u32, std::mem::offset_of!(Self, scale) as u32];
+
     /// Creates a transform at the origin with identity rotation and unit scale.
     pub const fn new() -> Self {
         Self {

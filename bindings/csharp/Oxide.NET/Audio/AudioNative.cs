@@ -31,6 +31,7 @@ internal sealed class AudioHandle : ResourceSafeHandle
 }
 internal static class AudioNative
 {
+    static AudioNative() => NativeMethods.EnsureCompatible();
     [DllImport("oxide", CallingConvention=CallingConvention.Cdecl)]
     internal static extern OxideStatus oxide_audio_destroy(ulong handle);
     [DllImport("oxide", CallingConvention=CallingConvention.Cdecl)]

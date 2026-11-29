@@ -8,6 +8,11 @@ namespace Oxide.Native;
 
 internal static class NativeMethods
 {
+    static NativeMethods() => AbiCompatibility.EnsureCompatible();
+    internal static void EnsureCompatible() { }
+    [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern uint oxide_abi_version();
+
     [DllImport("oxide", CallingConvention=CallingConvention.Cdecl)]
     internal static extern OxideStatus oxide_mesh_memory_usage(MeshSafeHandle value, out ulong bytes);
     [DllImport("oxide", CallingConvention=CallingConvention.Cdecl)]
@@ -430,10 +435,6 @@ internal static class NativeMethods
     [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
     internal static extern OxideStatus oxide_material_set_normal_strength(
         MaterialSafeHandle material, float value);
-
-    [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
-    internal static extern OxideStatus oxide_graphics_set_environment(
-        NativeGraphicsHandle graphics, Graphics.Environment environment);
 
     [DllImport("oxide", CallingConvention = CallingConvention.Cdecl)]
     internal static extern OxideStatus oxide_graphics_clear_environment(

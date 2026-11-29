@@ -65,6 +65,7 @@ pub struct GameTime {
 }
 
 impl GameTime {
+    pub(crate) const ABI_FIELD_OFFSETS: &'static [u32] = &[std::mem::offset_of!(Self, delta_seconds) as u32, std::mem::offset_of!(Self, total_seconds) as u32];
     /// Active simulation step in seconds, capped at 0.1; zero on the first update after a pause.
     pub fn delta_seconds(&self) -> f64 {
         self.delta_seconds

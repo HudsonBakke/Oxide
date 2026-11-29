@@ -5,6 +5,7 @@ internal static class Program
 {
     private static void Main()
     {
+        AbiChecks.Run();
         RaycastChecks.Run();
         AudioChecks.Run();
         MonitorChecks.Run();

@@ -146,6 +146,9 @@ _library_path = _find_library()
 
 lib = ctypes.CDLL(str(_library_path))
 
+from ._abi import ensure_compatible
+ensure_compatible(lib)
+
 lib.oxide_graphics_get_exposure.argtypes = [
     NativeGraphicsHandle, ctypes.POINTER(ctypes.c_float),
 ]

@@ -1,0 +1,1170 @@
+{
+  "oxide_abi_type_info": [
+    "OxideStatus",
+    [
+      "uint32_t",
+      "OxideAbiTypeInfo*"
+    ]
+  ],
+  "oxide_abi_version": [
+    "uint32_t",
+    []
+  ],
+  "oxide_app_exit": [
+    "OxideStatus",
+    []
+  ],
+  "oxide_app_is_fullscreen": [
+    "uint8_t",
+    []
+  ],
+  "oxide_app_is_window_focused": [
+    "uint8_t",
+    []
+  ],
+  "oxide_app_set_cursor_grabbed": [
+    "OxideStatus",
+    [
+      "uint8_t"
+    ]
+  ],
+  "oxide_app_set_cursor_visible": [
+    "OxideStatus",
+    [
+      "uint8_t"
+    ]
+  ],
+  "oxide_app_set_fullscreen": [
+    "OxideStatus",
+    [
+      "uint8_t"
+    ]
+  ],
+  "oxide_app_set_preferred_backbuffer_size": [
+    "OxideStatus",
+    [
+      "uint32_t",
+      "uint32_t"
+    ]
+  ],
+  "oxide_app_set_window_logo": [
+    "OxideStatus",
+    [
+      "OxideTextureHandle"
+    ]
+  ],
+  "oxide_app_set_window_name": [
+    "OxideStatus",
+    [
+      "constchar*"
+    ]
+  ],
+  "oxide_app_window_height": [
+    "uint32_t",
+    []
+  ],
+  "oxide_app_window_width": [
+    "uint32_t",
+    []
+  ],
+  "oxide_audio_create_samples": [
+    "OxideStatus",
+    [
+      "constfloat*",
+      "size_t",
+      "uint32_t",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_audio_destroy": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_listener_activate": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_listener_create": [
+    "OxideStatus",
+    [
+      "uint64_t*"
+    ]
+  ],
+  "oxide_audio_listener_destroy": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_listener_get_direction": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_audio_listener_get_position": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_audio_listener_get_up": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_audio_listener_set_orientation": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_audio_listener_set_position": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_audio_metadata": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "uint32_t*",
+      "uint64_t*",
+      "double*"
+    ]
+  ],
+  "oxide_audio_settings_create": [
+    "OxideStatus",
+    [
+      "uint64_t*"
+    ]
+  ],
+  "oxide_audio_settings_destroy": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_settings_get": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideAudioSettingsValues*"
+    ]
+  ],
+  "oxide_audio_settings_set": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideAudioSettingsValues"
+    ]
+  ],
+  "oxide_audio_settings_set_distance_range": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_looping": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "uint32_t"
+    ]
+  ],
+  "oxide_audio_settings_set_low_pass_cutoff": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_max_distance": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_modulation_depth": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_modulation_frequency": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_pitch": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_reference_distance": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_rolloff": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_settings_set_volume": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "float"
+    ]
+  ],
+  "oxide_audio_source_create": [
+    "OxideStatus",
+    [
+      "OxideVec3",
+      "uint64_t",
+      "OxideVec3",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_audio_source_destroy": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_source_get_direction": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_audio_source_get_position": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_audio_source_get_settings": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_audio_source_get_state": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "uint32_t*"
+    ]
+  ],
+  "oxide_audio_source_pause": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_source_play": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_source_play_directional": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "uint64_t",
+      "OxideAngle",
+      "OxideAngle",
+      "float"
+    ]
+  ],
+  "oxide_audio_source_resume": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_source_set_cone": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideAngle",
+      "OxideAngle",
+      "float"
+    ]
+  ],
+  "oxide_audio_source_set_direction": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_audio_source_set_position": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_audio_source_set_settings": [
+    "OxideStatus",
+    [
+      "uint64_t",
+      "uint64_t"
+    ]
+  ],
+  "oxide_audio_source_stop": [
+    "OxideStatus",
+    [
+      "uint64_t"
+    ]
+  ],
+  "oxide_camera_create": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle*"
+    ]
+  ],
+  "oxide_camera_destroy": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle"
+    ]
+  ],
+  "oxide_camera_get_far_plane": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "float*"
+    ]
+  ],
+  "oxide_camera_get_field_of_view": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideAngle*"
+    ]
+  ],
+  "oxide_camera_get_near_plane": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "float*"
+    ]
+  ],
+  "oxide_camera_get_position": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_camera_get_rotation": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideQuaternion*"
+    ]
+  ],
+  "oxide_camera_rotate_pitch_by": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideAngle"
+    ]
+  ],
+  "oxide_camera_rotate_roll_by": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideAngle"
+    ]
+  ],
+  "oxide_camera_rotate_yaw_by": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideAngle"
+    ]
+  ],
+  "oxide_camera_set_clip_planes": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "float",
+      "float"
+    ]
+  ],
+  "oxide_camera_set_euler": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideAngle",
+      "OxideAngle",
+      "OxideAngle"
+    ]
+  ],
+  "oxide_camera_set_field_of_view": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideAngle"
+    ]
+  ],
+  "oxide_camera_set_position": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_camera_set_rotation": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideQuaternion"
+    ]
+  ],
+  "oxide_camera_translate_by": [
+    "OxideStatus",
+    [
+      "OxideCameraHandle",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_collision_collides": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideTransform",
+      "OxideMeshHandle",
+      "OxideTransform",
+      "uint8_t*"
+    ]
+  ],
+  "oxide_collision_raycast": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideTransform",
+      "OxideVec3",
+      "OxideVec3",
+      "float",
+      "OxideRayHit*",
+      "uint8_t*"
+    ]
+  ],
+  "oxide_collision_raycast_world": [
+    "OxideStatus",
+    [
+      "OxideVec3",
+      "OxideVec3",
+      "float",
+      "OxideWorldRayHit*",
+      "uint8_t*"
+    ]
+  ],
+  "oxide_content_load_audio": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_content_load_audio_sub": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "constchar*",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_content_load_material": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "OxideMaterialHandle*"
+    ]
+  ],
+  "oxide_content_load_material_sub": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "constchar*",
+      "OxideMaterialHandle*"
+    ]
+  ],
+  "oxide_content_load_mesh": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "OxideMeshHandle*"
+    ]
+  ],
+  "oxide_content_load_mesh_sub": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "constchar*",
+      "OxideMeshHandle*"
+    ]
+  ],
+  "oxide_content_load_texture": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "OxideTextureHandle*"
+    ]
+  ],
+  "oxide_content_load_texture_sub": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "constchar*",
+      "constchar*",
+      "OxideTextureHandle*"
+    ]
+  ],
+  "oxide_content_manager_cache_directory_length": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "size_t*"
+    ]
+  ],
+  "oxide_content_manager_copy_cache_directory": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle",
+      "uint8_t*",
+      "size_t"
+    ]
+  ],
+  "oxide_content_manager_create": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle*"
+    ]
+  ],
+  "oxide_content_manager_create_with_cache_directory": [
+    "OxideStatus",
+    [
+      "constchar*",
+      "OxideContentManagerHandle*"
+    ]
+  ],
+  "oxide_content_manager_destroy": [
+    "OxideStatus",
+    [
+      "OxideContentManagerHandle"
+    ]
+  ],
+  "oxide_directional_light_init": [
+    "OxideStatus",
+    [
+      "OxideVec3",
+      "OxideColor",
+      "float",
+      "OxideDirectionalLight*"
+    ]
+  ],
+  "oxide_directional_shadow_settings_default": [
+    "OxideStatus",
+    [
+      "OxideShadowSettings*"
+    ]
+  ],
+  "oxide_draw_2d_options_default": [
+    "OxideStatus",
+    [
+      "OxideDraw2DOptions*"
+    ]
+  ],
+  "oxide_graphics_add_directional_light": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideDirectionalLight"
+    ]
+  ],
+  "oxide_graphics_add_point_light": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxidePointLight"
+    ]
+  ],
+  "oxide_graphics_add_spot_light": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideSpotLight"
+    ]
+  ],
+  "oxide_graphics_bind_camera": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideCameraHandle",
+      "OxideRect"
+    ]
+  ],
+  "oxide_graphics_bind_camera_3d": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideCameraHandle",
+      "OxideRect3D"
+    ]
+  ],
+  "oxide_graphics_bind_camera_3d_with_resolution": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideCameraHandle",
+      "OxideRect3D",
+      "uint32_t",
+      "uint32_t"
+    ]
+  ],
+  "oxide_graphics_clear_environment": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle"
+    ]
+  ],
+  "oxide_graphics_clear_lights": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle"
+    ]
+  ],
+  "oxide_graphics_draw_2d": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideTextureHandle",
+      "OxideRect"
+    ]
+  ],
+  "oxide_graphics_draw_2d_with_options": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideTextureHandle",
+      "OxideRect",
+      "OxideDraw2DOptions"
+    ]
+  ],
+  "oxide_graphics_draw_mesh": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideMeshHandle",
+      "OxideMaterialHandle",
+      "OxideTransform"
+    ]
+  ],
+  "oxide_graphics_draw_mesh_instance": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideMeshHandle",
+      "OxideMaterialHandle",
+      "OxideTransform",
+      "float",
+      "uint64_t"
+    ]
+  ],
+  "oxide_graphics_draw_mesh_with_transparency": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideMeshHandle",
+      "OxideMaterialHandle",
+      "OxideTransform",
+      "float"
+    ]
+  ],
+  "oxide_graphics_draw_text": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "constuint8_t*",
+      "size_t",
+      "OxideVec2",
+      "constuint8_t*",
+      "size_t",
+      "float",
+      "OxideDraw2DOptions"
+    ]
+  ],
+  "oxide_graphics_full_rect": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideRect*"
+    ]
+  ],
+  "oxide_graphics_get_exposure": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "float*"
+    ]
+  ],
+  "oxide_graphics_measure_text": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "constuint8_t*",
+      "size_t",
+      "constuint8_t*",
+      "size_t",
+      "float",
+      "OxideDraw2DOptions",
+      "OxideVec2*"
+    ]
+  ],
+  "oxide_graphics_set_environment_explicit": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "OxideColor",
+      "float",
+      "OxideTextureHandle",
+      "bool",
+      "float",
+      "OxideTextureHandle",
+      "bool",
+      "OxideColor"
+    ]
+  ],
+  "oxide_graphics_set_exposure": [
+    "OxideStatus",
+    [
+      "OxideGraphicsHandle",
+      "float"
+    ]
+  ],
+  "oxide_keyboard_get_state": [
+    "OxideStatus",
+    [
+      "OxideKeyboardState*"
+    ]
+  ],
+  "oxide_last_error_message": [
+    "constchar*",
+    []
+  ],
+  "oxide_material_base_texture": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "OxideTextureHandle*"
+    ]
+  ],
+  "oxide_material_create": [
+    "OxideStatus",
+    [
+      "OxideTextureHandle",
+      "OxideMaterialHandle*"
+    ]
+  ],
+  "oxide_material_destroy": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle"
+    ]
+  ],
+  "oxide_material_get_base_color": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "OxideColor*"
+    ]
+  ],
+  "oxide_material_get_emissive_color": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "OxideColor*"
+    ]
+  ],
+  "oxide_material_get_emissive_strength": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float*"
+    ]
+  ],
+  "oxide_material_get_metallic": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float*"
+    ]
+  ],
+  "oxide_material_get_normal_strength": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float*"
+    ]
+  ],
+  "oxide_material_get_roughness": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float*"
+    ]
+  ],
+  "oxide_material_memory_usage": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_material_normal_texture": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "OxideTextureHandle*"
+    ]
+  ],
+  "oxide_material_set_base_color": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "OxideColor"
+    ]
+  ],
+  "oxide_material_set_emissive_color": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "OxideColor"
+    ]
+  ],
+  "oxide_material_set_emissive_strength": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float"
+    ]
+  ],
+  "oxide_material_set_metallic": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float"
+    ]
+  ],
+  "oxide_material_set_normal_strength": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float"
+    ]
+  ],
+  "oxide_material_set_normal_texture": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "OxideTextureHandle"
+    ]
+  ],
+  "oxide_material_set_roughness": [
+    "OxideStatus",
+    [
+      "OxideMaterialHandle",
+      "float"
+    ]
+  ],
+  "oxide_material_solid": [
+    "OxideStatus",
+    [
+      "OxideColor",
+      "OxideMaterialHandle*"
+    ]
+  ],
+  "oxide_mesh_copy_indices": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "uint32_t*",
+      "size_t"
+    ]
+  ],
+  "oxide_mesh_copy_vertices": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVertex*",
+      "size_t"
+    ]
+  ],
+  "oxide_mesh_create": [
+    "OxideStatus",
+    [
+      "constOxideVertex*",
+      "size_t",
+      "constuint32_t*",
+      "size_t",
+      "OxideMeshHandle*"
+    ]
+  ],
+  "oxide_mesh_destroy": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle"
+    ]
+  ],
+  "oxide_mesh_get_direction": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_mesh_get_pivot": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_mesh_get_reference": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_mesh_get_side": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3*"
+    ]
+  ],
+  "oxide_mesh_index_count": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "size_t*"
+    ]
+  ],
+  "oxide_mesh_memory_usage": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_mesh_recalculate_pivot": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle"
+    ]
+  ],
+  "oxide_mesh_set_direction": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_mesh_set_indices": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "constuint32_t*",
+      "size_t"
+    ]
+  ],
+  "oxide_mesh_set_orientation": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_mesh_set_pivot": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_mesh_set_reference": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideVec3"
+    ]
+  ],
+  "oxide_mesh_set_vertices": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "constOxideVertex*",
+      "size_t"
+    ]
+  ],
+  "oxide_mesh_vertex_count": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "size_t*"
+    ]
+  ],
+  "oxide_mouse_get_state": [
+    "OxideStatus",
+    [
+      "OxideMouseState*"
+    ]
+  ],
+  "oxide_point_light_init": [
+    "OxideStatus",
+    [
+      "OxideVec3",
+      "OxideColor",
+      "float",
+      "OxidePointLight*"
+    ]
+  ],
+  "oxide_rect3d_create": [
+    "OxideStatus",
+    [
+      "OxideVec3",
+      "OxideVec3",
+      "OxideVec3",
+      "OxideVec3",
+      "OxideVec3",
+      "OxideRect3D*"
+    ]
+  ],
+  "oxide_run": [
+    "OxideStatus",
+    [
+      "OxideAppConfig",
+      "OxideGameCallbacks"
+    ]
+  ],
+  "oxide_shadow_settings_default": [
+    "OxideStatus",
+    [
+      "OxideShadowSettings*"
+    ]
+  ],
+  "oxide_spot_light_init": [
+    "OxideStatus",
+    [
+      "OxideVec3",
+      "OxideVec3",
+      "OxideAngle",
+      "OxideColor",
+      "float",
+      "OxideSpotLight*"
+    ]
+  ],
+  "oxide_texture_create_rgba": [
+    "OxideStatus",
+    [
+      "uint32_t",
+      "uint32_t",
+      "constuint8_t*",
+      "size_t",
+      "OxideTextureHandle*"
+    ]
+  ],
+  "oxide_texture_destroy": [
+    "OxideStatus",
+    [
+      "OxideTextureHandle"
+    ]
+  ],
+  "oxide_texture_height": [
+    "OxideStatus",
+    [
+      "OxideTextureHandle",
+      "uint32_t*"
+    ]
+  ],
+  "oxide_texture_memory_usage": [
+    "OxideStatus",
+    [
+      "OxideTextureHandle",
+      "uint64_t*"
+    ]
+  ],
+  "oxide_texture_solid": [
+    "OxideStatus",
+    [
+      "OxideColor",
+      "OxideTextureHandle*"
+    ]
+  ],
+  "oxide_texture_width": [
+    "OxideStatus",
+    [
+      "OxideTextureHandle",
+      "uint32_t*"
+    ]
+  ],
+  "oxide_transform_from_attachment": [
+    "OxideStatus",
+    [
+      "OxideMeshHandle",
+      "OxideTransform",
+      "OxideVec3",
+      "OxideMeshHandle",
+      "OxideVec3",
+      "OxideVec3",
+      "OxideAngle",
+      "OxideVec3",
+      "OxideTransform*"
+    ]
+  ]
+}

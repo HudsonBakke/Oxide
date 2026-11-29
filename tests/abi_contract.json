@@ -1,0 +1,952 @@
+[
+  {
+    "id": 1,
+    "name": "OxideAngle",
+    "rust": "crate::math::Angle",
+    "fields": [
+      "radians"
+    ],
+    "csharp": "Oxide.Math.Angle",
+    "cs_fields": [
+      "_radians"
+    ],
+    "python": "math.Angle",
+    "py_fields": [
+      "radians"
+    ],
+    "size": 4,
+    "alignment": 4,
+    "offsets": [
+      0
+    ]
+  },
+  {
+    "id": 2,
+    "name": "OxideVec2",
+    "rust": "crate::math::Vec2",
+    "fields": [
+      "x",
+      "y"
+    ],
+    "csharp": "Oxide.Math.Vec2",
+    "cs_fields": [
+      "X",
+      "Y"
+    ],
+    "python": "math.Vec2",
+    "py_fields": [
+      "x",
+      "y"
+    ],
+    "size": 8,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4
+    ]
+  },
+  {
+    "id": 3,
+    "name": "OxideVec3",
+    "rust": "crate::math::Vec3",
+    "fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "csharp": "Oxide.Math.Vec3",
+    "cs_fields": [
+      "X",
+      "Y",
+      "Z"
+    ],
+    "python": "math.Vec3",
+    "py_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "size": 12,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      8
+    ]
+  },
+  {
+    "id": 4,
+    "name": "OxideVec4",
+    "rust": "crate::math::Vec4",
+    "fields": [
+      "x",
+      "y",
+      "z",
+      "w"
+    ],
+    "csharp": "Oxide.Math.Vec4",
+    "cs_fields": [
+      "X",
+      "Y",
+      "Z",
+      "W"
+    ],
+    "python": "math.Vec4",
+    "py_fields": [
+      "x",
+      "y",
+      "z",
+      "w"
+    ],
+    "size": 16,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      8,
+      12
+    ]
+  },
+  {
+    "id": 5,
+    "name": "OxideQuaternion",
+    "rust": "crate::math::Quaternion",
+    "fields": [
+      "x",
+      "y",
+      "z",
+      "w"
+    ],
+    "csharp": "Oxide.Math.Quaternion",
+    "cs_fields": [
+      "X",
+      "Y",
+      "Z",
+      "W"
+    ],
+    "python": "math.Quaternion",
+    "py_fields": [
+      "x",
+      "y",
+      "z",
+      "w"
+    ],
+    "size": 16,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      8,
+      12
+    ]
+  },
+  {
+    "id": 6,
+    "name": "OxideRect",
+    "rust": "crate::math::Rect",
+    "fields": [
+      "x",
+      "y",
+      "width",
+      "height"
+    ],
+    "csharp": "Oxide.Math.Rect",
+    "cs_fields": [
+      "X",
+      "Y",
+      "Width",
+      "Height"
+    ],
+    "python": "math.Rect",
+    "py_fields": [
+      "x",
+      "y",
+      "width",
+      "height"
+    ],
+    "size": 16,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      8,
+      12
+    ]
+  },
+  {
+    "id": 7,
+    "name": "OxideTransform",
+    "rust": "crate::math::Transform",
+    "fields": [
+      "position",
+      "rotation",
+      "scale"
+    ],
+    "csharp": "Oxide.Math.Transform",
+    "cs_fields": [
+      "_position",
+      "_rotation",
+      "_scale"
+    ],
+    "python": "math.Transform",
+    "py_fields": [
+      "position",
+      "rotation",
+      "scale"
+    ],
+    "size": 40,
+    "alignment": 4,
+    "offsets": [
+      0,
+      12,
+      28
+    ]
+  },
+  {
+    "id": 8,
+    "name": "OxideRect3D",
+    "rust": "crate::math::Rect3D",
+    "fields": [
+      "top_left",
+      "top_right",
+      "bottom_right",
+      "bottom_left",
+      "normal"
+    ],
+    "csharp": "Oxide.Math.Rect3D",
+    "cs_fields": [
+      "TopLeft",
+      "TopRight",
+      "BottomRight",
+      "BottomLeft",
+      "Normal"
+    ],
+    "python": "math.Rect3D",
+    "py_fields": [
+      "top_left",
+      "top_right",
+      "bottom_right",
+      "bottom_left",
+      "normal"
+    ],
+    "size": 60,
+    "alignment": 4,
+    "offsets": [
+      0,
+      12,
+      24,
+      36,
+      48
+    ]
+  },
+  {
+    "id": 9,
+    "name": "OxideColor",
+    "rust": "crate::graphics::Color",
+    "fields": [
+      "r",
+      "g",
+      "b",
+      "a"
+    ],
+    "csharp": "Oxide.Graphics.Color",
+    "cs_fields": [
+      "R",
+      "G",
+      "B",
+      "A"
+    ],
+    "python": "graphics.Color",
+    "py_fields": [
+      "r",
+      "g",
+      "b",
+      "a"
+    ],
+    "size": 16,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      8,
+      12
+    ]
+  },
+  {
+    "id": 10,
+    "name": "OxideVertex",
+    "rust": "crate::graphics::Vertex",
+    "fields": [
+      "position",
+      "normal",
+      "tex_coord",
+      "tangent"
+    ],
+    "csharp": "Oxide.Graphics.Vertex",
+    "cs_fields": [
+      "Position",
+      "Normal",
+      "TexCoord",
+      "Tangent"
+    ],
+    "python": "content.Vertex",
+    "py_fields": [
+      "position",
+      "normal",
+      "tex_coord",
+      "tangent"
+    ],
+    "size": 48,
+    "alignment": 4,
+    "offsets": [
+      0,
+      12,
+      24,
+      32
+    ]
+  },
+  {
+    "id": 11,
+    "name": "OxideShadowSettings",
+    "rust": "crate::graphics::ShadowSettings",
+    "fields": [
+      "center",
+      "size",
+      "depth",
+      "resolution",
+      "depth_bias",
+      "normal_bias",
+      "near_plane",
+      "far_plane"
+    ],
+    "csharp": "Oxide.Graphics.ShadowSettings",
+    "cs_fields": [
+      "Center",
+      "Size",
+      "Depth",
+      "Resolution",
+      "DepthBias",
+      "NormalBias",
+      "NearPlane",
+      "FarPlane"
+    ],
+    "python": "graphics.ShadowSettings",
+    "py_fields": [
+      "center",
+      "size",
+      "depth",
+      "resolution",
+      "depth_bias",
+      "normal_bias",
+      "near_plane",
+      "far_plane"
+    ],
+    "size": 40,
+    "alignment": 4,
+    "offsets": [
+      0,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ]
+  },
+  {
+    "id": 12,
+    "name": "OxidePointLight",
+    "rust": "crate::graphics::PointLight",
+    "fields": [
+      "position",
+      "color",
+      "intensity",
+      "casts_shadows",
+      "shadow_settings"
+    ],
+    "csharp": "Oxide.Graphics.PointLight",
+    "cs_fields": [
+      "_position",
+      "_color",
+      "_intensity",
+      "_castsShadows",
+      "_shadowSettings"
+    ],
+    "python": "graphics.PointLight",
+    "py_fields": [
+      "position",
+      "color",
+      "intensity",
+      "_casts_shadows",
+      "_shadow_settings"
+    ],
+    "size": 76,
+    "alignment": 4,
+    "offsets": [
+      0,
+      12,
+      28,
+      32,
+      36
+    ]
+  },
+  {
+    "id": 13,
+    "name": "OxideSpotLight",
+    "rust": "crate::graphics::SpotLight",
+    "fields": [
+      "position",
+      "direction",
+      "angle",
+      "color",
+      "intensity",
+      "casts_shadows",
+      "shadow_settings"
+    ],
+    "csharp": "Oxide.Graphics.SpotLight",
+    "cs_fields": [
+      "_position",
+      "_direction",
+      "_angle",
+      "_color",
+      "_intensity",
+      "_castsShadows",
+      "_shadowSettings"
+    ],
+    "python": "graphics.SpotLight",
+    "py_fields": [
+      "position",
+      "direction",
+      "angle",
+      "color",
+      "intensity",
+      "_casts_shadows",
+      "_shadow_settings"
+    ],
+    "size": 92,
+    "alignment": 4,
+    "offsets": [
+      0,
+      12,
+      24,
+      28,
+      44,
+      48,
+      52
+    ]
+  },
+  {
+    "id": 14,
+    "name": "OxideDirectionalLight",
+    "rust": "crate::graphics::DirectionalLight",
+    "fields": [
+      "direction",
+      "color",
+      "intensity",
+      "casts_shadows",
+      "shadow_settings"
+    ],
+    "csharp": "Oxide.Graphics.DirectionalLight",
+    "cs_fields": [
+      "_direction",
+      "_color",
+      "_intensity",
+      "_castsShadows",
+      "_shadowSettings"
+    ],
+    "python": "graphics.DirectionalLight",
+    "py_fields": [
+      "direction",
+      "color",
+      "intensity",
+      "_casts_shadows",
+      "_shadow_settings"
+    ],
+    "size": 76,
+    "alignment": 4,
+    "offsets": [
+      0,
+      12,
+      28,
+      32,
+      36
+    ]
+  },
+  {
+    "id": 15,
+    "name": "OxideGameTime",
+    "rust": "crate::app::GameTime",
+    "fields": [
+      "delta_seconds",
+      "total_seconds"
+    ],
+    "csharp": "Oxide.Native.NativeGameTime",
+    "cs_fields": [
+      "DeltaSeconds",
+      "TotalSeconds"
+    ],
+    "python": "_native.NativeGameTime",
+    "py_fields": [
+      "delta_seconds",
+      "total_seconds"
+    ],
+    "size": 16,
+    "alignment": 8,
+    "offsets": [
+      0,
+      8
+    ]
+  },
+  {
+    "id": 16,
+    "name": "OxideAppConfig",
+    "rust": "super::types::OxideAppConfig",
+    "fields": [
+      "title",
+      "width",
+      "height"
+    ],
+    "csharp": "Oxide.Native.NativeAppConfig",
+    "cs_fields": [
+      "Title",
+      "Width",
+      "Height"
+    ],
+    "python": "_native.NativeAppConfig",
+    "py_fields": [
+      "title",
+      "width",
+      "height"
+    ],
+    "size": 16,
+    "alignment": 8,
+    "offsets": [
+      0,
+      8,
+      12
+    ]
+  },
+  {
+    "id": 17,
+    "name": "OxideGameCallbacks",
+    "rust": "super::types::OxideGameCallbacks",
+    "fields": [
+      "user_data",
+      "initialize",
+      "update",
+      "draw"
+    ],
+    "csharp": "Oxide.Native.NativeGameCallbacks",
+    "cs_fields": [
+      "UserData",
+      "Initialize",
+      "Update",
+      "Draw"
+    ],
+    "python": "_native.NativeGameCallbacks",
+    "py_fields": [
+      "user_data",
+      "initialize",
+      "update",
+      "draw"
+    ],
+    "size": 32,
+    "alignment": 8,
+    "offsets": [
+      0,
+      8,
+      16,
+      24
+    ]
+  },
+  {
+    "id": 18,
+    "name": "OxideGraphicsHandle",
+    "rust": "super::types::OxideGraphicsHandle",
+    "fields": [
+      "ptr"
+    ],
+    "csharp": "Oxide.Native.NativeGraphicsHandle",
+    "cs_fields": [
+      "Ptr"
+    ],
+    "python": "_native.NativeGraphicsHandle",
+    "py_fields": [
+      "ptr"
+    ],
+    "size": 8,
+    "alignment": 8,
+    "offsets": [
+      0
+    ]
+  },
+  {
+    "id": 19,
+    "name": "OxideCameraHandle",
+    "rust": "super::types::OxideCameraHandle",
+    "fields": [
+      "value"
+    ],
+    "csharp": "Oxide.Native.NativeCameraHandle",
+    "cs_fields": [
+      "Value"
+    ],
+    "python": "_native.NativeCameraHandle",
+    "py_fields": [
+      "value"
+    ],
+    "size": 8,
+    "alignment": 8,
+    "offsets": [
+      0
+    ]
+  },
+  {
+    "id": 20,
+    "name": "OxideContentManagerHandle",
+    "rust": "super::types::OxideContentManagerHandle",
+    "fields": [
+      "value"
+    ],
+    "csharp": "Oxide.Native.NativeContentManagerHandle",
+    "cs_fields": [
+      "Value"
+    ],
+    "python": "_native.NativeContentManagerHandle",
+    "py_fields": [
+      "value"
+    ],
+    "size": 8,
+    "alignment": 8,
+    "offsets": [
+      0
+    ]
+  },
+  {
+    "id": 21,
+    "name": "OxideMeshHandle",
+    "rust": "super::types::OxideMeshHandle",
+    "fields": [
+      "value"
+    ],
+    "csharp": "Oxide.Native.NativeMeshHandle",
+    "cs_fields": [
+      "Value"
+    ],
+    "python": "_native.NativeMeshHandle",
+    "py_fields": [
+      "value"
+    ],
+    "size": 8,
+    "alignment": 8,
+    "offsets": [
+      0
+    ]
+  },
+  {
+    "id": 22,
+    "name": "OxideMaterialHandle",
+    "rust": "super::types::OxideMaterialHandle",
+    "fields": [
+      "value"
+    ],
+    "csharp": "Oxide.Native.NativeMaterialHandle",
+    "cs_fields": [
+      "Value"
+    ],
+    "python": "_native.NativeMaterialHandle",
+    "py_fields": [
+      "value"
+    ],
+    "size": 8,
+    "alignment": 8,
+    "offsets": [
+      0
+    ]
+  },
+  {
+    "id": 23,
+    "name": "OxideTextureHandle",
+    "rust": "super::types::OxideTextureHandle",
+    "fields": [
+      "value"
+    ],
+    "csharp": "Oxide.Native.NativeTextureHandle",
+    "cs_fields": [
+      "Value"
+    ],
+    "python": "_native.NativeTextureHandle",
+    "py_fields": [
+      "value"
+    ],
+    "size": 8,
+    "alignment": 8,
+    "offsets": [
+      0
+    ]
+  },
+  {
+    "id": 24,
+    "name": "OxideKeyboardState",
+    "rust": "super::input::OxideKeyboardState",
+    "fields": [
+      "current",
+      "previous"
+    ],
+    "csharp": "Oxide.Native.NativeKeyboardState",
+    "cs_fields": [
+      "Current0",
+      "Previous0"
+    ],
+    "python": "_native.NativeKeyboardState",
+    "py_fields": [
+      "current0",
+      "previous0"
+    ],
+    "size": 32,
+    "alignment": 8,
+    "offsets": [
+      0,
+      16
+    ]
+  },
+  {
+    "id": 25,
+    "name": "OxideMouseState",
+    "rust": "super::input::OxideMouseState",
+    "fields": [
+      "current_buttons",
+      "previous_buttons",
+      "position",
+      "delta",
+      "scroll_delta"
+    ],
+    "csharp": "Oxide.Native.NativeMouseState",
+    "cs_fields": [
+      "CurrentButtons",
+      "PreviousButtons",
+      "Position",
+      "Delta",
+      "ScrollDelta"
+    ],
+    "python": "_native.NativeMouseState",
+    "py_fields": [
+      "current_buttons",
+      "previous_buttons",
+      "position",
+      "delta",
+      "scroll_delta"
+    ],
+    "size": 40,
+    "alignment": 8,
+    "offsets": [
+      0,
+      8,
+      16,
+      24,
+      32
+    ]
+  },
+  {
+    "id": 26,
+    "name": "OxideDraw2DOptions",
+    "rust": "super::graphics::OxideDraw2DOptions",
+    "fields": [
+      "tint",
+      "source",
+      "rotation",
+      "origin",
+      "clip",
+      "flags"
+    ],
+    "csharp": "Oxide.Graphics.NativeDraw2DOptions",
+    "cs_fields": [
+      "Tint",
+      "Source",
+      "Rotation",
+      "Origin",
+      "Clip",
+      "Flags"
+    ],
+    "python": "graphics._NativeDraw2DOptions",
+    "py_fields": [
+      "tint",
+      "source",
+      "rotation",
+      "origin",
+      "clip",
+      "flags"
+    ],
+    "size": 64,
+    "alignment": 4,
+    "offsets": [
+      0,
+      16,
+      32,
+      36,
+      44,
+      60
+    ]
+  },
+  {
+    "id": 27,
+    "name": "OxideAudioSettingsValues",
+    "rust": "crate::audio::SettingsValues",
+    "fields": [
+      "volume",
+      "pitch",
+      "reference_distance",
+      "max_distance",
+      "rolloff",
+      "low_pass_cutoff",
+      "modulation_frequency",
+      "modulation_depth",
+      "looping"
+    ],
+    "csharp": "Oxide.Audio.SettingsValues",
+    "cs_fields": [
+      "Volume",
+      "Pitch",
+      "ReferenceDistance",
+      "MaxDistance",
+      "Rolloff",
+      "LowPassCutoff",
+      "ModulationFrequency",
+      "ModulationDepth",
+      "Looping"
+    ],
+    "python": "audio._SettingsValues",
+    "py_fields": [
+      "volume",
+      "pitch",
+      "reference_distance",
+      "max_distance",
+      "rolloff",
+      "low_pass_cutoff",
+      "modulation_frequency",
+      "modulation_depth",
+      "looping"
+    ],
+    "size": 36,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ]
+  },
+  {
+    "id": 28,
+    "name": "OxideRayHit",
+    "rust": "crate::collision::RayHit",
+    "fields": [
+      "distance",
+      "position",
+      "normal",
+      "barycentric",
+      "triangle_index"
+    ],
+    "csharp": "Oxide.Collision.RayHit",
+    "cs_fields": [
+      "Distance",
+      "Position",
+      "Normal",
+      "Barycentric",
+      "TriangleIndex"
+    ],
+    "python": "collision.RayHit",
+    "py_fields": [
+      "distance",
+      "position",
+      "normal",
+      "barycentric",
+      "triangle_index"
+    ],
+    "size": 44,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      16,
+      28,
+      40
+    ]
+  },
+  {
+    "id": 29,
+    "name": "OxideWorldRayHit",
+    "rust": "super::collision::NativeWorldRayHit",
+    "fields": [
+      "hit",
+      "transform",
+      "mesh_id",
+      "instance_id",
+      "source_mesh"
+    ],
+    "csharp": "Oxide.Collision.NativeWorldRayHit",
+    "cs_fields": [
+      "Hit",
+      "Transform",
+      "MeshId",
+      "InstanceId",
+      "SourceMesh"
+    ],
+    "python": "collision._NativeWorldRayHit",
+    "py_fields": [
+      "hit",
+      "transform",
+      "mesh_id",
+      "instance_id",
+      "source_mesh"
+    ],
+    "size": 112,
+    "alignment": 8,
+    "offsets": [
+      0,
+      44,
+      88,
+      96,
+      104
+    ]
+  },
+  {
+    "id": 30,
+    "name": "OxideAbiTypeInfo",
+    "rust": "OxideAbiTypeInfo",
+    "fields": [
+      "size",
+      "alignment",
+      "field_count",
+      "field_offsets"
+    ],
+    "csharp": null,
+    "cs_fields": [
+      "Size",
+      "Alignment",
+      "FieldCount",
+      "Offsets"
+    ],
+    "python": null,
+    "py_fields": [
+      "size",
+      "alignment",
+      "field_count",
+      "offsets"
+    ],
+    "size": 76,
+    "alignment": 4,
+    "offsets": [
+      0,
+      4,
+      8,
+      12
+    ]
+  }
+]

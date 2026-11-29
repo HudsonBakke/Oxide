@@ -53,3 +53,5 @@ All tests, fixtures, test helpers, and test runners belong under `tests/`.
 Do not add test modules, `#[cfg(test)]` branches, or test-only helpers to `src/`.
 See [the test guide](../tests/README.md) for the private integration harness and
 language-specific commands. CI enforces this layout before building.
+
+Review native ABI changes against [the contract](api-abi.md), update the binding revision and reviewed baselines together, and run `python tests/check_api_contract.py`.

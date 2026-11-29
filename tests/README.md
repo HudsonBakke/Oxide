@@ -79,3 +79,5 @@ Resource-lifetime checks cover mesh-owned BVH release/invalidation and shared th
 Raycasting checks cover nearest hits, BVH ordering, original triangle IDs, transforms/pivots/reflections, finite segments, numerical edge cases, geometry edits, and ABI errors. Rust tests run with the main suite; C# checks run through `tests/csharp`, and `python tests/python_raycast.py` runs through the binding suite.
 
 Open raycasting tests also verify a spatial index across draw instances, nearest-hit equivalence, shared-mesh instance IDs, geometry snapshots, completed-frame replacement, source ownership, and session/thread isolation.
+
+API/ABI checks compare C/Rust exports, all 30 wire layouts and field offsets, enum values, and every managed import. Run `python tests/check_api_contract.py`; Windows CI also runs `tests/abi.c`, C# ABI checks, and `tests/python_abi.py`. Contract baselines stay under `tests/`.

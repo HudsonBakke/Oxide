@@ -19,12 +19,14 @@ pub struct PointLight {
 }
 
 impl PointLight {
+    pub(crate) const ABI_FIELD_OFFSETS: &'static [u32] = &[std::mem::offset_of!(Self, position) as u32, std::mem::offset_of!(Self, color) as u32, std::mem::offset_of!(Self, intensity) as u32, std::mem::offset_of!(Self, casts_shadows) as u32, std::mem::offset_of!(Self, shadow_settings) as u32];
+
     /// Creates a point light; intensity must not be negative.
     pub fn new(position: Vec3, color: Color, intensity: f32) -> OxideResult<Self> {
-        if intensity < 0.0 {
+        if !intensity.is_finite() || intensity < 0.0 {
             return Err(OxideError::InvalidArgument {
                 argument: "intensity",
-                message: "light intensity cannot be negative",
+                message: "light intensity must be finite and nonnegative",
             });
         }
 
@@ -64,10 +66,10 @@ impl PointLight {
 
     /// Sets non-negative light intensity.
     pub fn set_intensity(&mut self, intensity: f32) -> OxideResult<()> {
-        if intensity < 0.0 {
+        if !intensity.is_finite() || intensity < 0.0 {
             return Err(OxideError::InvalidArgument {
                 argument: "intensity",
-                message: "light intensity cannot be negative",
+                message: "light intensity must be finite and nonnegative",
             });
         }
 
@@ -108,6 +110,8 @@ pub struct SpotLight {
 }
 
 impl SpotLight {
+    pub(crate) const ABI_FIELD_OFFSETS: &'static [u32] = &[std::mem::offset_of!(Self, position) as u32, std::mem::offset_of!(Self, direction) as u32, std::mem::offset_of!(Self, angle) as u32, std::mem::offset_of!(Self, color) as u32, std::mem::offset_of!(Self, intensity) as u32, std::mem::offset_of!(Self, casts_shadows) as u32, std::mem::offset_of!(Self, shadow_settings) as u32];
+
     /// Creates a cone light; requires a nonzero direction, non-negative intensity, and half-angle in (0, pi) radians.
     pub fn new(
         position: Vec3,
@@ -116,26 +120,26 @@ impl SpotLight {
         color: Color,
         intensity: f32,
     ) -> OxideResult<Self> {
-        if direction.length() <= LIGHT_EPSILON {
+        if !direction.length().is_finite() || direction.length() <= LIGHT_EPSILON {
             return Err(OxideError::InvalidArgument {
                 argument: "direction",
-                message: "spot light direction cannot be zero",
+                message: "spot light direction must have finite nonzero length",
             });
         }
 
         let radians = angle.as_radians();
 
-        if radians <= 0.0 || radians >= std::f32::consts::PI {
+        if !radians.is_finite() || radians <= 0.0 || radians >= std::f32::consts::PI {
             return Err(OxideError::InvalidArgument {
                 argument: "angle",
-                message: "spot light angle must be between 0 and pi radians",
+                message: "spot light angle must be finite and between 0 and pi radians",
             });
         }
 
-        if intensity < 0.0 {
+        if !intensity.is_finite() || intensity < 0.0 {
             return Err(OxideError::InvalidArgument {
                 argument: "intensity",
-                message: "light intensity cannot be negative",
+                message: "light intensity must be finite and nonnegative",
             });
         }
 
@@ -167,10 +171,10 @@ impl SpotLight {
 
     /// Sets and normalizes the direction.
     pub fn set_direction(&mut self, direction: Vec3) -> OxideResult<()> {
-        if direction.length() <= LIGHT_EPSILON {
+        if !direction.length().is_finite() || direction.length() <= LIGHT_EPSILON {
             return Err(OxideError::InvalidArgument {
                 argument: "direction",
-                message: "spot light direction cannot be zero",
+                message: "spot light direction must have finite nonzero length",
             });
         }
 
@@ -188,10 +192,10 @@ impl SpotLight {
     pub fn set_angle(&mut self, angle: Angle) -> OxideResult<()> {
         let radians = angle.as_radians();
 
-        if radians <= 0.0 || radians >= std::f32::consts::PI {
+        if !radians.is_finite() || radians <= 0.0 || radians >= std::f32::consts::PI {
             return Err(OxideError::InvalidArgument {
                 argument: "angle",
-                message: "spot light angle must be between 0 and pi radians",
+                message: "spot light angle must be finite and between 0 and pi radians",
             });
         }
 
@@ -217,10 +221,10 @@ impl SpotLight {
 
     /// Sets non-negative light intensity.
     pub fn set_intensity(&mut self, intensity: f32) -> OxideResult<()> {
-        if intensity < 0.0 {
+        if !intensity.is_finite() || intensity < 0.0 {
             return Err(OxideError::InvalidArgument {
                 argument: "intensity",
-                message: "light intensity cannot be negative",
+                message: "light intensity must be finite and nonnegative",
             });
         }
 
@@ -260,19 +264,21 @@ pub struct DirectionalLight {
 }
 
 impl DirectionalLight {
+    pub(crate) const ABI_FIELD_OFFSETS: &'static [u32] = &[std::mem::offset_of!(Self, direction) as u32, std::mem::offset_of!(Self, color) as u32, std::mem::offset_of!(Self, intensity) as u32, std::mem::offset_of!(Self, casts_shadows) as u32, std::mem::offset_of!(Self, shadow_settings) as u32];
+
     /// Creates a directional light; requires a nonzero direction and non-negative intensity.
     pub fn new(direction: Vec3, color: Color, intensity: f32) -> OxideResult<Self> {
-        if direction.length() <= LIGHT_EPSILON {
+        if !direction.length().is_finite() || direction.length() <= LIGHT_EPSILON {
             return Err(OxideError::InvalidArgument {
                 argument: "direction",
-                message: "directional light direction cannot be zero",
+                message: "directional light direction must have finite nonzero length",
             });
         }
 
-        if intensity < 0.0 {
+        if !intensity.is_finite() || intensity < 0.0 {
             return Err(OxideError::InvalidArgument {
                 argument: "intensity",
-                message: "light intensity cannot be negative",
+                message: "light intensity must be finite and nonnegative",
             });
         }
 
@@ -292,10 +298,10 @@ impl DirectionalLight {
 
     /// Sets and normalizes the direction.
     pub fn set_direction(&mut self, direction: Vec3) -> OxideResult<()> {
-        if direction.length() <= LIGHT_EPSILON {
+        if !direction.length().is_finite() || direction.length() <= LIGHT_EPSILON {
             return Err(OxideError::InvalidArgument {
                 argument: "direction",
-                message: "directional light direction cannot be zero",
+                message: "directional light direction must have finite nonzero length",
             });
         }
 
@@ -321,10 +327,10 @@ impl DirectionalLight {
 
     /// Sets non-negative light intensity.
     pub fn set_intensity(&mut self, intensity: f32) -> OxideResult<()> {
-        if intensity < 0.0 {
+        if !intensity.is_finite() || intensity < 0.0 {
             return Err(OxideError::InvalidArgument {
                 argument: "intensity",
-                message: "light intensity cannot be negative",
+                message: "light intensity must be finite and nonnegative",
             });
         }
 

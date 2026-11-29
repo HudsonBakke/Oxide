@@ -18,16 +18,16 @@ public struct DirectionalLight : ILightSource
     /// <summary>Creates a directional light; requires a nonzero direction and non-negative intensity.</summary>
     public DirectionalLight(Vec3 direction, Color color, float intensity, bool castsShadows = false)
     {
-        if (direction.Length <= 1.0e-6f)
+        if (!float.IsFinite(direction.Length) || direction.Length <= 1.0e-6f)
         {
             throw new ArgumentException("Directional light direction cannot be zero.",
                                         nameof(direction));
         }
 
-        if (intensity < 0.0f)
+        if (!float.IsFinite(intensity) || intensity < 0.0f)
         {
             throw new ArgumentOutOfRangeException(nameof(intensity),
-                                                  "Light intensity cannot be negative.");
+                                                  "Light intensity must be finite and nonnegative.");
         }
 
         _direction = direction.Normalized();
@@ -45,7 +45,7 @@ public struct DirectionalLight : ILightSource
 
         set
         {
-            if (value.Length <= 1.0e-6f)
+            if (!float.IsFinite(value.Length) || value.Length <= 1.0e-6f)
             {
                 throw new ArgumentException("Directional light direction cannot be zero.",
                                             nameof(value));
@@ -67,10 +67,10 @@ public struct DirectionalLight : ILightSource
 
         set
         {
-            if (value < 0.0f)
+            if (!float.IsFinite(value) || value < 0.0f)
             {
                 throw new ArgumentOutOfRangeException(nameof(value),
-                                                      "Light intensity cannot be negative.");
+                                                      "Light intensity must be finite and nonnegative.");
             }
 
             _intensity = value;

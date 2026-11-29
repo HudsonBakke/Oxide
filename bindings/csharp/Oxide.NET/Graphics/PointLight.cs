@@ -15,13 +15,13 @@ public struct PointLight : ILightSource
     private uint _castsShadows;
     private ShadowSettings _shadowSettings;
 
-    /// <summary>Creates a point light; intensity must not be negative.</summary>
+    /// <summary>Creates a point light; intensity must be finite and nonnegative.</summary>
     public PointLight(Vec3 position, Color color, float intensity, bool castsShadows = false)
     {
-        if (intensity < 0.0f)
+        if (!float.IsFinite(intensity) || intensity < 0.0f)
         {
             throw new ArgumentOutOfRangeException(nameof(intensity),
-                                                  "Light intensity cannot be negative.");
+                                                  "Light intensity must be finite and nonnegative.");
         }
 
         _position = position;
@@ -50,10 +50,10 @@ public struct PointLight : ILightSource
 
         set
         {
-            if (value < 0.0f)
+            if (!float.IsFinite(value) || value < 0.0f)
             {
                 throw new ArgumentOutOfRangeException(nameof(value),
-                                                      "Light intensity cannot be negative.");
+                                                      "Light intensity must be finite and nonnegative.");
             }
 
             _intensity = value;

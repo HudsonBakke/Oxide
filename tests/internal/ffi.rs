@@ -1,3 +1,5 @@
+#[path = "abi.rs"]
+mod abi;
 #[path = "ffi_audio.rs"]
 mod audio;
 #[path = "../../src/ffi/app.rs"]

@@ -17,6 +17,8 @@ pub struct Rect3D {
     normal: Vec3,
 }
 impl Rect3D {
+    pub(crate) const ABI_FIELD_OFFSETS: &'static [u32] = &[std::mem::offset_of!(Self, top_left) as u32, std::mem::offset_of!(Self, top_right) as u32, std::mem::offset_of!(Self, bottom_right) as u32, std::mem::offset_of!(Self, bottom_left) as u32, std::mem::offset_of!(Self, normal) as u32];
+
     /// Creates a rectangle from four finite world-space corners and a finite,
     /// nonzero perpendicular normal. Edges must exceed 0.00001 world units;
     /// rectangle/perpendicularity checks use a relative tolerance of 0.0001.
