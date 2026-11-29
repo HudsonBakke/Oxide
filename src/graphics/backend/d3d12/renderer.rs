@@ -1116,9 +1116,9 @@ impl D3D12Renderer {
             ];
         }
 
-        let active_lights = self.active_lights.clone();
-        for light in &active_lights {
-            match light {
+        for light_index in 0..self.active_lights.len() {
+            let captured_light=self.active_lights[light_index];
+            match &captured_light {
                 ActiveLight::Point(light) => {
                     let index = light_constants.point_light_count as usize;
 
@@ -1541,8 +1541,8 @@ impl D3D12Renderer {
         self.mesh_cache.retain(|(id, vertices, indices), cached| {
             cached.owner.strong_count() > 0 && self.latest_mesh_versions.get(id) == Some(&(*vertices, *indices))
         });
-        let mesh_ids: HashSet<_> = self.mesh_cache.keys().map(|key| key.0).collect();
-        self.latest_mesh_versions.retain(|id, _| mesh_ids.contains(id));
+        let meshes=&self.mesh_cache;
+        self.latest_mesh_versions.retain(|id,(vertices,indices)| meshes.contains_key(&(*id,*vertices,*indices)));
         let dead: HashSet<_> = self.texture_owners.iter().filter_map(|(id, owner)| (owner.strong_count() == 0).then_some(*id)).collect();
         let descriptors = &mut self.descriptors;
         self.material_descriptor_cache.retain(|(base, normal), index| {

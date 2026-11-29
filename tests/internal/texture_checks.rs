@@ -68,3 +68,12 @@ fn environment_prefilter_bounds_resolution_without_clamping_hdr() {
     assert_eq!(tiny.specular.len(), 1);
     assert_eq!((tiny.specular[0].0, tiny.specular[0].1), (1, 1));
 }
+
+#[test]
+fn hdr_aliases_share_samples_and_release_after_the_last_owner() {
+    let texture=Texture::from_hdr_rgba(2,1,vec![2.0,1.0,0.0,1.0,0.0,4.0,1.0,1.0]);
+    let alias=texture.clone();let weak=Arc::downgrade(texture.hdr_pixels.as_ref().unwrap());
+    assert_eq!(texture.hdr_pixels().unwrap().as_ptr(),alias.hdr_pixels().unwrap().as_ptr());
+    drop(texture);assert_eq!(alias.hdr_pixels().unwrap()[0],2.0);
+    drop(alias);assert!(weak.upgrade().is_none());
+}

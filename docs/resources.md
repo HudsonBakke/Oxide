@@ -7,7 +7,7 @@ waits for the GPU at frame end, and only reclaims resources at these idle
 boundaries. Reclamation must remain fence-protected if frames later overlap.
 
 GPU mesh entries are retired when their CPU mesh is dropped or a newer drawn
-geometry version replaces them. Immutable texture clones share an identity and
+geometry version replaces them. Immutable texture clones share CPU pixel storage, an identity, and
 ownership token; their GPU entry survives while any clone remains alive.
 Materials and the configured environment also own texture clones. Derived
 irradiance/specular maps, normal views, material descriptor pairs, and environment
@@ -94,7 +94,8 @@ An immutable mesh builds one tree lazily and shares it across collision-query
 threads. Requesting mutable vertices/indices or recalculating tangents drops its
 cached tree immediately; the next collision builds from the new geometry. Pivot,
 transform, and attachment orientation changes do not rebuild model-space bounds.
-Mesh clones own independent geometry and acceleration storage.
+Mesh clones have independent identity and acceleration caches. Vertex/index
+buffers share immutable storage until an edit detaches the affected buffer.
 
 Dropping the mesh releases its collision tree immediately, without another query,
 rendered frame, or cleanup call. A query's temporary shared reference protects

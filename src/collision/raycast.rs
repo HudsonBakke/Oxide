@@ -41,15 +41,21 @@ fn entry(bounds: &Aabb, matrix: &Mat4, origin: D3, direction: D3, limit: f64) ->
 }
 
 pub(super) fn transformed_bounds(bounds: &Aabb, matrix: &Mat4) -> (D3, D3) {
-    let mut low = [f64::INFINITY; 3];
-    let mut high = [f64::NEG_INFINITY; 3];
-    for x in [bounds.min.x, bounds.max.x] {
-        for y in [bounds.min.y, bounds.max.y] {
-            for z in [bounds.min.z, bounds.max.z] {
-                let p = world(matrix, Vec3::new(x,y,z));
-                for i in 0..3 { low[i] = low[i].min(p[i]); high[i] = high[i].max(p[i]); }
-            }
+    let minimum = vector(bounds.min);
+    let maximum = vector(bounds.max);
+    let mut low = [0.0;3];
+    let mut high = [0.0;3];
+    // An affine row is monotone in each input coordinate. Selecting each
+    // endpoint independently gives exactly the extremal corners, without
+    // transforming all eight. Preserve the narrow phase's summation order.
+    for row in 0..3 {
+        for column in 0..3 {
+            let coefficient=matrix.get(row,column) as f64;
+            let a=coefficient*minimum[column];let b=coefficient*maximum[column];
+            low[row]+=a.min(b);high[row]+=a.max(b);
         }
+        low[row]+=matrix.get(row,3) as f64;
+        high[row]+=matrix.get(row,3) as f64;
     }
     (low, high)
 }
@@ -106,8 +112,12 @@ pub fn raycast(mesh: &Mesh, transform: &Transform, origin: Vec3, direction: Vec3
     let (origin, direction) = prepare_ray(origin, direction, max_distance)?;
     let matrix = transform.matrix_around(mesh.pivot());
     if !(0..4).all(|i| (0..4).all(|j| matrix.get(i,j).is_finite())) { return Err(invalid("transform", "matrix and mesh pivot must be finite")); }
-    let tree = mesh.collision_cache().raycast_tree(mesh)?;
-    Ok(traverse(mesh, &tree, &matrix, origin, direction, max_distance as f64))
+    raycast_prepared(mesh,&matrix,origin,direction,max_distance as f64)
+}
+
+pub(super) fn raycast_prepared(mesh:&Mesh,matrix:&Mat4,origin:D3,direction:D3,limit:f64)->OxideResult<Option<RayHit>> {
+    let tree=mesh.collision_cache().raycast_tree(mesh)?;
+    Ok(traverse(mesh,&tree,matrix,origin,direction,limit))
 }
 
 pub(super) fn prepare_ray(origin: Vec3, direction: Vec3, max_distance: f32) -> OxideResult<(D3, D3)> {
@@ -122,7 +132,8 @@ pub(super) fn prepare_ray(origin: Vec3, direction: Vec3, max_distance: f32) -> O
 
 fn traverse(mesh: &Mesh, tree: &Bvh, matrix: &Mat4, origin: D3, direction: D3, mut limit: f64) -> Option<RayHit> {
     let root = tree.nodes.first()?;
-    let mut stack = vec![(0usize, entry(&root.bounds,matrix,origin,direction,limit)?)];
+    let mut stack = super::stack::QueryStack::new();
+    stack.push((0usize,entry(&root.bounds,matrix,origin,direction,limit)?));
     let mut hit: Option<RayHit> = None;
     while let Some((index, near)) = stack.pop() {
         if near > limit { continue; }

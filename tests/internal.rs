@@ -23,3 +23,6 @@ mod platform;
 pub use error::{OxideError, OxideResult};
 #[path = "internal/content_paths.rs"]
 mod content_paths;
+
+#[path = "perf_allocator.rs"]
+pub(crate) mod perf_allocator;

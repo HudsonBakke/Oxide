@@ -15,3 +15,5 @@ pub use raycast::{RayHit, raycast};
 
 pub(crate) mod world;
 pub use world::{WorldRayHit, raycast_world};
+
+mod stack;

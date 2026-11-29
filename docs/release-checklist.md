@@ -12,13 +12,13 @@ the C ABI (also used by C++), C#, and Python. Tests belong under `tests/`.
 6. [x] Raycasting.
 7. [x] API/ABI review and automatic native compatibility checks.
 8. [x] Asset deployment and working-directory-independent loading.
-9. [ ] Performance and memory.
+9. [x] Performance/memory pass, allocation budgets, and paired release profiling.
 10. [ ] Release validation.
 11. [ ] Licensing and versioning.
 12. [ ] Packages.
 13. [ ] Reference game.
 14. [ ] Documentation and release-candidate validation.
 
-Items 1–8 are implemented; interactive window/focus checks for item 4 are described
+Items 1–9 are implemented; interactive window/focus checks for item 4 are described
 in [the lifecycle guide](application-lifecycle.md). Completing implementation
 items does not replace the later release-validation and release-candidate steps.

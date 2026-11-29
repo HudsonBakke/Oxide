@@ -1,6 +1,6 @@
 use std::{cell::RefCell, collections::{HashMap, HashSet}, sync::Arc};
-use crate::{OxideResult, graphics::Mesh, math::{Transform, Vec3}};
-use super::{RayHit, raycast, raycast::{interval, prepare_ray, transformed_bounds}};
+use crate::{OxideResult, graphics::Mesh, math::{Mat4, Transform, Vec3}};
+use super::{RayHit, raycast::{interval, prepare_ray, transformed_bounds,raycast_prepared}};
 
 /// Closest hit among mesh instances submitted in the last completed draw frame.
 #[derive(Debug, Clone)]
@@ -32,14 +32,15 @@ impl Bounds {
 #[derive(Clone)]
 struct Instance {
     mesh: Arc<Mesh>, mesh_id: u64, instance_id: u64, transform: Transform,
-    source_handle: u64, bounds: Bounds,
+    source_handle: u64, bounds: Bounds, matrix: Mat4,
 }
 struct Node { bounds: Bounds, children: Option<(usize,usize)>, first: usize, end: usize }
 #[derive(Default)]
 struct Scene { instances: Vec<Instance>, nodes: Vec<Node> }
 impl Scene {
-    fn build(instances: Vec<Instance>) -> Self {
-        let mut scene = Self { instances, nodes: Vec::new() };
+    fn build(instances: Vec<Instance>, mut nodes: Vec<Node>) -> Self {
+        nodes.clear();
+        let mut scene = Self { instances, nodes };
         if !scene.instances.is_empty() { scene.build_node(0,scene.instances.len()); }
         scene
     }
@@ -63,7 +64,8 @@ impl Scene {
         let Some(root) = self.nodes.first() else { return Ok(None); };
         let mut limit = maximum;
         let Some(near) = root.bounds.entry(o,d,limit as f64) else { return Ok(None); };
-        let mut stack = vec![(0,near)]; let mut best: Option<WorldRayHit> = None;
+        let mut stack = super::stack::QueryStack::new();stack.push((0,near));
+        let mut best: Option<WorldRayHit> = None;
         while let Some((index,near)) = stack.pop() {
             if near > limit as f64 { continue; }
             let node = &self.nodes[index];
@@ -74,7 +76,7 @@ impl Scene {
             } else {
                 for instance in &self.instances[node.first..node.end] {
                     if instance.bounds.entry(o,d,limit as f64).is_none() { continue; }
-                    let Some(hit) = raycast(&instance.mesh,&instance.transform,origin,direction,limit)? else { continue; };
+                    let Some(hit) = raycast_prepared(&instance.mesh,&instance.matrix,o,d,limit as f64)? else { continue; };
                     if best.as_ref().is_some_and(|b| hit.distance > b.hit.distance ||
                         (hit.distance == b.hit.distance && (instance.instance_id,instance.mesh_id) >= (b.instance_id,b.mesh_id))) { continue; }
                     // The public hit distance is f32. Expand pruning by one ULP so
@@ -110,6 +112,7 @@ pub(crate) struct DrawWorld {
     cache: HashMap<GeometryKey,Arc<Mesh>>,
     used: HashSet<GeometryKey>,
     pending: Vec<Instance>,
+    spare_nodes: Vec<Node>,
     last_recorded: bool,
 }
 impl DrawWorld {
@@ -130,15 +133,23 @@ impl DrawWorld {
         self.used.insert(key);
         let (low,high) = transformed_bounds(&root.bounds,&matrix);
         self.pending.push(Instance {mesh: Arc::clone(geometry), mesh_id: mesh.identity(), instance_id,
-            transform: *transform, source_handle: 0, bounds: Bounds {low,high}});
+            transform: *transform, source_handle: 0, bounds: Bounds {low,high},matrix});
         self.last_recorded = true;
     }
     pub(crate) fn tag_source(&mut self, handle: u64) {
         if self.last_recorded { if let Some(last) = self.pending.last_mut() { last.source_handle = handle; } }
     }
     pub(crate) fn publish(&mut self) {
+        if self.pending.is_empty() {
+            // An empty completed frame is an automatic idle boundary. Release
+            // both index buffers and geometry high-water storage, not just assets.
+            clear();self.pending=Vec::new();self.spare_nodes=Vec::new();
+            self.cache=HashMap::new();self.used=HashSet::new();return;
+        }
         self.cache.retain(|key,_| self.used.contains(key));
-        let scene = Scene::build(std::mem::take(&mut self.pending));
-        COMPLETED.with(|previous| *previous.borrow_mut() = scene);
+        let scene=Scene::build(std::mem::take(&mut self.pending),std::mem::take(&mut self.spare_nodes));
+        let mut previous=COMPLETED.with(|previous| previous.replace(scene));
+        previous.instances.clear();previous.nodes.clear();
+        self.pending=previous.instances;self.spare_nodes=previous.nodes;
     }
 }

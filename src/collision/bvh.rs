@@ -106,7 +106,10 @@ impl Bvh {
         }
 
         let mut bvh = Self {
-            nodes: Vec::with_capacity(triangles.len() * 2),
+            // Four-triangle leaves normally need about half as many nodes as
+            // triangles. Grow safely for pathological splits instead of reserving
+            // two nodes per triangle for every mesh.
+            nodes: Vec::with_capacity((triangles.len() / 2).max(1)),
 
             ordered_triangles: Vec::with_capacity(triangles.len()),
             ordered_triangle_ids: Vec::with_capacity(triangles.len()),

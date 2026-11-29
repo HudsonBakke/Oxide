@@ -19,7 +19,7 @@ fn next_texture_id() -> TextureId {
 
 /// A 2D texture containing RGBA image data.
 ///
-/// Clones preserve immutable resource identity and share the GPU cache entry.
+/// Clones share immutable CPU pixels, preserve resource identity, and share the GPU cache entry.
 /// GPU storage is reclaimed at a completed-frame boundary after the last CPU
 /// owner is dropped; materials and configured environments also count as owners.
 #[derive(Debug)]
@@ -30,8 +30,8 @@ pub struct Texture {
     width: u32,
     height: u32,
 
-    pixels: Vec<u8>,
-    hdr_pixels: Option<Vec<f32>>,
+    pixels: Arc<Vec<u8>>,
+    hdr_pixels: Option<Arc<Vec<f32>>>,
     // Encoded image bytes use sRGB for color sampling, never for data/normal sampling.
     srgb_encoded: bool,
 }
@@ -67,7 +67,7 @@ impl Texture {
             lifetime: Arc::new(()),
             width,
             height,
-            pixels: image.into_raw(),
+            pixels: Arc::new(image.into_raw()),
             hdr_pixels: None,
             srgb_encoded: true,
         })
@@ -89,12 +89,12 @@ impl Texture {
             hdr_pixels: None,
             srgb_encoded: false,
 
-            pixels: vec![
+            pixels: Arc::new(vec![
                 channel(color.r),
                 channel(color.g),
                 channel(color.b),
                 channel(color.a),
-            ],
+            ]),
         }
     }
 
@@ -214,7 +214,7 @@ impl Texture {
             lifetime: Arc::new(()),
             width,
             height,
-            pixels,
+            pixels: Arc::new(pixels),
             hdr_pixels: None,
             srgb_encoded: true,
         }
@@ -225,7 +225,7 @@ impl Texture {
     }
 
     pub(crate) fn hdr_pixels(&self) -> Option<&[f32]> {
-        self.hdr_pixels.as_deref()
+        self.hdr_pixels.as_ref().map(|pixels| pixels.as_slice())
     }
 
     pub(crate) fn from_hdr_rgba(width: u32, height: u32, pixels: Vec<f32>) -> Self {
@@ -234,8 +234,8 @@ impl Texture {
             lifetime: Arc::new(()),
             width,
             height,
-            pixels: Vec::new(),
-            hdr_pixels: Some(pixels),
+            pixels: Arc::new(Vec::new()),
+            hdr_pixels: Some(Arc::new(pixels)),
             srgb_encoded: false,
         }
     }
@@ -485,7 +485,7 @@ impl ContentAssetInternal for Texture {
                 ContentError::InvalidCache("texture pixel data is too large".into())
             })?;
             writer.write_all(&pixel_count.to_le_bytes())?;
-            for value in pixels {
+            for value in pixels.iter() {
                 writer.write_all(&value.to_le_bytes())?;
             }
         } else {
@@ -575,7 +575,7 @@ impl ContentAssetInternal for Texture {
                 lifetime: Arc::new(()),
                 width,
                 height,
-                pixels,
+                pixels: Arc::new(pixels),
                 hdr_pixels: None,
             srgb_encoded,
             })

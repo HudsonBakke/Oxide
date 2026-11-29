@@ -123,3 +123,34 @@ jobs:
       - name: 'Deployment failure: ${{ steps.deployment_check.outputs.detail }}'
         if: failure() && steps.deployment_check.outcome == 'failure'
         run: exit 1
+
+  performance:
+    name: Release CPU performance comparison
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[performance]')
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Select stable Rust
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup default stable-x86_64-pc-windows-msvc
+      - name: Compile embedded shaders
+        run: python tests/run_shader_checks.py
+      - name: Compare release CPU allocations and timings against item 8
+        id: performance_check
+        run: python tests/run_performance_checks.py --baseline 8f9a4503328f22464ec9e7255ecea46e0d6cc1c0
+      - name: 'Performance: ${{ steps.performance_check.outputs.summary }}'
+        if: success() && steps.performance_check.outputs.summary != ''
+        run: Write-Output "Performance report recorded in the job summary."
+      - name: 'Performance failure: ${{ steps.performance_check.outputs.detail }}'
+        if: failure() && steps.performance_check.outcome == 'failure'
+        run: exit 1

@@ -160,3 +160,5 @@ Per-mesh and automatic DrawMesh world raycasting are available in Rust, C#, Pyth
 See [the API/ABI contract](docs/api-abi.md) for cross-language conventions, automatic compatibility checks, and interop guarantees.
 
 [Asset deployment](docs/asset-deployment.md) covers automatic game-root discovery, writable caches, C# publish output, and the Rust/Python deployment helper.
+
+[Performance and memory](docs/performance.md) documents shared asset storage, native allocation budgets, and reproducible release profiling.

@@ -111,7 +111,8 @@ mesh asset identity, optional application instance ID, and geometric hit details
 Distance, position, normal, barycentrics, and triangle index are also available
 directly on that result. Rust exposes `hit` plus an automatically retained
 `Arc<Mesh>` geometry snapshot; `mesh_id` matches the original mesh's `identity()`.
-This snapshot has independent geometry ownership. The application instance ID is
+This snapshot retains its geometry automatically. Immutable buffers are shared;
+later edits detach the affected vertex/index buffer. The application instance ID is
 an unsigned 64-bit value; zero is the default untagged value. Assign distinct IDs
 when gameplay objects share a mesh. IDs identify objects; they do not register or
 retain gameplay entities. Existing per-mesh calls and draw signatures still work.

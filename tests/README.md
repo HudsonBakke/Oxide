@@ -83,3 +83,5 @@ Open raycasting tests also verify a spatial index across draw instances, nearest
 API/ABI checks compare C/Rust exports, all 30 wire layouts and field offsets, enum values, and every managed import. Run `python tests/check_api_contract.py`; Windows CI also runs `tests/abi.c`, C# ABI checks, and `tests/python_abi.py`. Contract baselines stay under `tests/`.
 
 Deployment checks live in `tests/deployment.rs` and `tests/run_deployment_checks.py`: relocated executable roots, glTF sidecars, unwritable caches, C# publish hooks, bundled Python/native loading, Unicode paths, and safe output replacement.
+
+Performance budgets use `tests/perf_allocator.rs` in the private internal harness. Warm mesh/world rays, stable world publication, and immutable texture/material clones must make no heap allocation requests. Copy-on-write, snapshot retirement, affine bounds, and stack overflow have behavior checks. `python tests/run_performance_checks.py --baseline 8f9a4503328f22464ec9e7255ecea46e0d6cc1c0` produces a paired release report in a git checkout.

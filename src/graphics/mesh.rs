@@ -26,7 +26,8 @@ fn next_mesh_id() -> MeshId {
 /// A mesh contains geometry only. It does not define where that geometry
 /// appears in the world, how it is animated, or how it is rendered.
 /// Collision acceleration is cached on this mesh, shared across query threads,
-/// and released on geometry edits or drop. Clones own independent geometry/caches.
+/// and released on geometry edits or drop. Clones have independent identity and
+/// edits; immutable vertex/index buffers are shared until a write detaches them.
 #[derive(Debug)]
 pub struct Mesh {
     id: MeshId,
@@ -36,8 +37,8 @@ pub struct Mesh {
     vertex_generation: u64,
     index_generation: u64,
 
-    vertices: Vec<Vertex>,
-    indices: Vec<u32>,
+    vertices: Arc<Vec<Vertex>>,
+    indices: Arc<Vec<u32>>,
 
     pivot: Vec3,
 
@@ -159,8 +160,8 @@ impl Mesh {
             vertex_generation: 0,
             index_generation: 0,
 
-            vertices,
-            indices,
+            vertices: Arc::new(vertices),
+            indices: Arc::new(indices),
 
             pivot,
 
@@ -205,10 +206,11 @@ impl Mesh {
     /// Regenerates tangents from positions, normals, and UVs after geometry changes.
     pub fn recalculate_tangents(&mut self) {
         self.collision_cache.invalidate();
-        for vertex in &mut self.vertices {
+        let vertices=Arc::make_mut(&mut self.vertices);
+        for vertex in vertices.iter_mut() {
             vertex.tangent = Vec4::new(0.0, 0.0, 0.0, 1.0);
         }
-        generate_tangents(&mut self.vertices, &self.indices);
+        generate_tangents(vertices, &self.indices);
         self.vertex_generation = self.vertex_generation.wrapping_add(1);
     }
 
@@ -229,7 +231,7 @@ impl Mesh {
         self.collision_cache.invalidate();
         self.vertex_generation = self.vertex_generation.wrapping_add(1);
 
-        &mut self.vertices
+        Arc::make_mut(&mut self.vertices).as_mut_slice()
     }
 
     /// Returns mutable access to the mesh's indices.
@@ -239,7 +241,7 @@ impl Mesh {
         self.collision_cache.invalidate();
         self.index_generation = self.index_generation.wrapping_add(1);
 
-        &mut self.indices
+        Arc::make_mut(&mut self.indices).as_mut_slice()
     }
 
     /// Number of vertices in the mesh.
