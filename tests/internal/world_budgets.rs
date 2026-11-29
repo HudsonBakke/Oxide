@@ -52,3 +52,15 @@ fn mesh_clones_and_draw_snapshots_detach_only_the_edited_buffer() {
     let before=original.vertices()[0].tangent;clone.recalculate_tangents();assert_eq!(original.vertices()[0].tangent,before);
     clear();
 }
+
+#[test]
+fn large_to_small_nonempty_scenes_retire_spare_capacity() {
+    clear();let mesh=mesh();let mut world=DrawWorld::default();world.begin();
+    for id in 0..4096 {let mut t=Transform::new();t.set_position(Vec3::new(id as f32*2.0,0.0,0.0));world.record(&mesh,&t,id);}
+    world.publish();
+    world.begin();world.record(&mesh,&Transform::new(),1);world.publish();
+    assert!(world.pending.capacity()<=256);assert!(world.spare_nodes.capacity()<=256);
+    COMPLETED.with(|scene| {let scene=scene.borrow();assert!(scene.instances.capacity()<=256);assert!(scene.nodes.capacity()<=256);});
+    assert!(raycast_world(Vec3::new(0.0,0.0,1.0),Vec3::new(0.0,0.0,-1.0),2.0).unwrap().is_some());
+    clear();
+}

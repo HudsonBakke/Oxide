@@ -38,6 +38,8 @@ nonuniform scale, flattened scale, translation, and pivots. Stack spill tests
 verify LIFO order beyond inline capacity; existing ray oracles still check hits.
 
 Two sets of world instance/node buffers are reused while the scene remains active.
+A much smaller nonempty scene automatically trims disproportionate spare
+capacity with hysteresis; ordinary steady frames keep reusing their buffers.
 An empty completed draw frame releases the index, snapshot cache, and their spare
 capacities automatically. Game shutdown does the same. Retained hit values can
 still retain their mesh, just like ordinary references. Copy-on-write tests verify

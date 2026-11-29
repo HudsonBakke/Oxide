@@ -37,11 +37,20 @@ struct Instance {
 struct Node { bounds: Bounds, children: Option<(usize,usize)>, first: usize, end: usize }
 #[derive(Default)]
 struct Scene { instances: Vec<Instance>, nodes: Vec<Node> }
+// Reuse active working storage, but do not retain a large scene's high-water
+// capacity indefinitely after switching to a much smaller nonempty scene.
+fn trim_vector<T>(values:&mut Vec<T>, live:usize) {
+    if values.capacity()>live.saturating_mul(4).max(256) {
+        values.shrink_to(live.saturating_mul(2).max(256));
+    }
+}
 impl Scene {
     fn build(instances: Vec<Instance>, mut nodes: Vec<Node>) -> Self {
         nodes.clear();
         let mut scene = Self { instances, nodes };
         if !scene.instances.is_empty() { scene.build_node(0,scene.instances.len()); }
+        let count=scene.instances.len();trim_vector(&mut scene.instances,count);
+        let count=scene.nodes.len();trim_vector(&mut scene.nodes,count);
         scene
     }
     fn build_node(&mut self, first: usize, end: usize) -> usize {
@@ -147,9 +156,18 @@ impl DrawWorld {
             self.cache=HashMap::new();self.used=HashSet::new();return;
         }
         self.cache.retain(|key,_| self.used.contains(key));
+        if self.cache.capacity()>self.cache.len().saturating_mul(4).max(64) {
+            self.cache.shrink_to(self.cache.len().saturating_mul(2).max(64));
+        }
+        if self.used.capacity()>self.used.len().saturating_mul(4).max(64) {
+            self.used.shrink_to(self.used.len().saturating_mul(2).max(64));
+        }
+        let instance_count=self.pending.len();
         let scene=Scene::build(std::mem::take(&mut self.pending),std::mem::take(&mut self.spare_nodes));
+        let node_count=scene.nodes.len();
         let mut previous=COMPLETED.with(|previous| previous.replace(scene));
         previous.instances.clear();previous.nodes.clear();
+        trim_vector(&mut previous.instances,instance_count);trim_vector(&mut previous.nodes,node_count);
         self.pending=previous.instances;self.spare_nodes=previous.nodes;
     }
 }
