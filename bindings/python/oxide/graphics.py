@@ -295,12 +295,19 @@ class LightSource(ctypes.Structure):
 
     def __setattr__(self, name, value):
         """Assigns light controls, rejecting invalid intensity, direction, or cone angle."""
-        if name == "intensity" and (not math.isfinite(value) or value < 0):
+        if name == "intensity" and (not math.isfinite(ctypes.c_float(value).value) or value < 0):
             raise ValueError("light intensity must be finite and nonnegative")
-        if name == "direction" and (not math.isfinite(value.length) or value.length <= 1.0e-6):
-            raise ValueError("light direction must have finite nonzero length")
-        if name == "angle" and (not math.isfinite(value.as_radians) or not 0 < value.as_radians < math.pi):
-            raise ValueError("spot half-angle must be finite and between zero and pi")
+        if name == "direction":
+            if not isinstance(value,Vec3):
+                raise TypeError("light direction must be a Vec3")
+            if not math.isfinite(value.length) or value.length <= 1.0e-6:
+                raise ValueError("light direction must have finite nonzero length")
+            value=value.normalized()
+        if name == "angle":
+            if not isinstance(value,Angle):
+                raise TypeError("spot angle must be an Angle")
+            if not math.isfinite(value.as_radians) or not 0 < value.as_radians < math.pi:
+                raise ValueError("spot half-angle must be finite and between zero and pi")
         super().__setattr__(name,value)
 
     @property
@@ -350,7 +357,7 @@ class PointLight(LightSource):
         casts_shadows: bool = False,
     ) -> None:
         """Creates a point light; intensity must not be negative."""
-        if not math.isfinite(intensity) or intensity < 0.0:
+        if not math.isfinite(ctypes.c_float(intensity).value) or intensity < 0.0:
             raise ValueError("Light intensity cannot be negative.")
 
         super().__init__(
@@ -406,7 +413,7 @@ class SpotLight(LightSource):
         if not math.isfinite(angle.as_radians) or angle.as_radians <= 0.0 or angle.as_radians >= math.pi:
             raise ValueError("Spot light angle must be " "between 0 and pi radians.")
 
-        if not math.isfinite(intensity) or intensity < 0.0:
+        if not math.isfinite(ctypes.c_float(intensity).value) or intensity < 0.0:
             raise ValueError("Light intensity cannot be negative.")
 
         super().__init__(
@@ -462,7 +469,7 @@ class DirectionalLight(LightSource):
         if not math.isfinite(direction.length) or direction.length <= 1.0e-6:
             raise ValueError("Directional light direction cannot be zero.")
 
-        if not math.isfinite(intensity) or intensity < 0.0:
+        if not math.isfinite(ctypes.c_float(intensity).value) or intensity < 0.0:
             raise ValueError("Light intensity cannot be negative.")
 
         super().__init__(

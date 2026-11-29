@@ -32,6 +32,9 @@ class AbiTests(unittest.TestCase):
                 offsets=[getattr(wire,field).offset for field in entry['py_fields']]
                 self.assertEqual(offsets,entry['offsets'])
                 self.assertEqual(list(value.offsets)[:value.field_count],offsets)
+        from oxide._native import NativeKeyboardState
+        self.assertEqual(NativeKeyboardState.current1.offset,8)
+        self.assertEqual(NativeKeyboardState.previous1.offset,24)
         value=TypeInfo();value.size=123
         self.assertEqual(query(999,ctypes.byref(value)),1)
         self.assertEqual(value.size,123)
@@ -63,7 +66,7 @@ class AbiTests(unittest.TestCase):
         for entry in json.loads((ROOT/'tests/abi_enums.json').read_text()):
             module,name=entry['python'].split('.')
             kind=getattr(importlib.import_module('oxide.'+module),name)
-            self.assertEqual({item.name:item.value for item in kind},entry['values'])
+            self.assertEqual({(item.name.removeprefix('KEY_') if item.name.startswith('KEY_') and item.name[4:].isdigit() else item.name):item.value for item in kind},entry['values'])
 
     def test_bootstrap_rejects_old_or_mismatched_libraries(self):
         validate_version(1)

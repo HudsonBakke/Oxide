@@ -33,13 +33,16 @@ internal static class AbiChecks
                 if(Marshal.OffsetOf(type,fields[i].GetString()!).ToInt32()!=offsets[i].GetInt32() || native.Offsets[i]!=offsets[i].GetUInt32())
                     throw new Exception($"ABI field offset mismatch: {type.Name}.{fields[i]}");
         }
+        var keyboard=assembly.GetType("Oxide.Native.NativeKeyboardState")!;
+        if(Marshal.OffsetOf(keyboard,"Current1").ToInt32()!=8 || Marshal.OffsetOf(keyboard,"Previous1").ToInt32()!=24)
+            throw new Exception("Keyboard word stride mismatch");
         using var enums=JsonDocument.Parse(File.ReadAllText("tests/abi_enums.json"));
         foreach(var entry in enums.RootElement.EnumerateArray())
         {
             var type=entry.GetProperty("csharp").GetString() is string typeName ? assembly.GetType(typeName)! : typeof(TypeInfo);
             var actual=Enum.GetNames(type).ToDictionary(n=>n.Replace("_","").ToUpperInvariant(),n=>Convert.ToInt32(Enum.Parse(type,n)));
             foreach(var value in entry.GetProperty("values").EnumerateObject())
-                if(!actual.TryGetValue(value.Name.Replace("_",""),out var number) || number!=value.Value.GetInt32())
+                if(!actual.TryGetValue((type.Name=="Keys" && char.IsDigit(value.Name[0]) ? "KEY"+value.Name : value.Name.Replace("_","")),out var number) || number!=value.Value.GetInt32())
                     throw new Exception($"ABI enum mismatch: {type.Name}.{value.Name}");
         }
         IntPtr library=NativeLibrary.Load("oxide",assembly,null);
