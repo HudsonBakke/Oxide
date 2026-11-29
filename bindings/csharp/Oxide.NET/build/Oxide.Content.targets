@@ -15,7 +15,7 @@
     <PropertyGroup>
       <_OxideDestination>$([System.IO.Path]::GetFullPath('$(TargetDir)assets'))</_OxideDestination>
     </PropertyGroup>
-    <Error Condition="$([System.IO.Path]::GetRelativePath('$(_OxideSource)', '$(_OxideDestination)')) == '.'" Text="Oxide asset source must be separate from generated build output." />
+    <Error Condition="'$([System.IO.Path]::GetRelativePath('$(_OxideSource)', '$(_OxideDestination)'))' == '.'" Text="Oxide asset source must be separate from generated build output." />
     <Error Condition="Exists('$(_OxideDestination)') and !Exists('$(_OxideDestination)/.oxide-assets')" Text="Refusing to replace an asset output directory not created by Oxide. Choose a clean build output directory." />
     <RemoveDir Directories="$(_OxideDestination)" />
     <MakeDir Directories="$(_OxideDestination)" />
@@ -28,7 +28,7 @@
     <PropertyGroup>
       <_OxidePublishDestination>$([System.IO.Path]::GetFullPath('$(PublishDir)/assets'))</_OxidePublishDestination>
     </PropertyGroup>
-    <Error Condition="$([System.IO.Path]::GetRelativePath('$(_OxideSource)', '$(_OxidePublishDestination)')) == '.'" Text="Oxide assets cannot be published over their source directory." />
+    <Error Condition="'$([System.IO.Path]::GetRelativePath('$(_OxideSource)', '$(_OxidePublishDestination)'))' == '.'" Text="Oxide assets cannot be published over their source directory." />
     <Error Condition="Exists('$(_OxidePublishDestination)') and !Exists('$(_OxidePublishDestination)/.oxide-assets')" Text="Refusing to replace an asset publish directory not created by Oxide. Choose a clean publish directory." />
     <RemoveDir Directories="$(_OxidePublishDestination)" />
     <MakeDir Directories="$(_OxidePublishDestination)" />

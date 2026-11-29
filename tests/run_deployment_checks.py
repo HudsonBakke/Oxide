@@ -41,12 +41,12 @@ def assets_at(root):
 
 def checks():
     with tempfile.TemporaryDirectory(prefix='oxide-deploy-') as scratch:
-        scratch=Path(scratch);source=scratch/'project-世界';source.mkdir()
+        scratch=Path(scratch);source=scratch/'project 世界 with spaces';source.mkdir()
         assets=assets_at(source/'assets');foreign=scratch/'foreign';foreign.mkdir()
         env=os.environ.copy();env.pop('OXIDE_LIBRARY',None);env.pop('PYTHONPATH',None)
         env['LOCALAPPDATA']=str(scratch/'user-data')
         # C#: standard publish hooks stage every asset/sidecar and the native runtime.
-        publish=scratch/'csharp-build'
+        publish=scratch/'csharp build'
         args=['dotnet','publish',ROOT/'tests/deployment/csharp/DeploymentProbe.csproj','--configuration','Debug','--output',publish,f'-p:OxideAssetsDirectory={assets}']
         run(args,cwd=ROOT)
         (assets/'removed.txt').write_text('stale deployment content')
