@@ -20,7 +20,12 @@ def run(args,cwd=ROOT,env=None):
 
 
 def report(root,env):
+    env=env.copy();env['OXIDE_PERF_REVISION']=str(root.resolve())
     text=run(['cargo','test','--locked','--release','--test','internal','performance_report','--','--ignored','--nocapture','--test-threads=1'],cwd=root,env=env)
+    stamp=re.search(r'PERF_BUILD=(.*)',text)
+    manifest=re.search(r'PERF_MANIFEST=(.*)',text)
+    if stamp is None or manifest is None or Path(stamp.group(1).strip()).resolve()!=root.resolve() or Path(manifest.group(1).strip()).resolve()!=root.resolve():
+        raise RuntimeError(f'Performance binary came from the wrong source tree: expected {root}, stamp={stamp}, manifest={manifest}')
     rows={}
     for name,count,allocs,bytes_,time in re.findall(r'PERF (\w+): iterations=(\d+) allocations=(\d+) bytes=(\d+) ns_per_op=([\d.]+)',text):
         rows[name]={'iterations':int(count),'allocations':int(allocs),'bytes':int(bytes_),'ns_per_op':float(time)}
@@ -44,6 +49,11 @@ def checks(baseline):
                 output.write('\n#[path="world_performance.rs"]\nmod performance;\n')
             shutil.copytree(ROOT/'shaders/compiled',base/'shaders/compiled',dirs_exist_ok=True)
             before=report(base,env)
+            # Cargo package names/output paths can collide across worktrees in a
+            # shared target directory. Keep dependency artifacts, but remove the
+            # measured package before switching source roots. The compile-time
+            # revision marker above independently detects stale binary reuse.
+            run(['cargo','clean','--release','-p','oxide'],env=env)
             after=report(ROOT,env)
         finally:
             run(['git','worktree','remove','--force',base])

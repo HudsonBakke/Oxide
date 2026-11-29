@@ -28,6 +28,8 @@ fn sample(name:&str,iterations:u64,mut work:impl FnMut()) {
 #[test]
 #[ignore="Release-mode performance report; run explicitly to avoid timing normal tests"]
 fn performance_report() {
+    println!("PERF_BUILD={}",option_env!("OXIDE_PERF_REVISION").unwrap_or("functional"));
+    println!("PERF_MANIFEST={}",env!("CARGO_MANIFEST_DIR"));
     clear();let mesh=mesh();let origin=Vec3::new(0.2,0.2,5.0);let direction=Vec3::new(0.0,0.0,-1.0);
     black_box(raycast(&mesh,&Transform::new(),origin,direction,10.0).unwrap());
     let texture=Texture::rgba(512,512,vec![255;512*512*4]).unwrap();
