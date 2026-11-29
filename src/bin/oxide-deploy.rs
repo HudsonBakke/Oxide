@@ -56,6 +56,9 @@ fn deploy(app: &Path, assets: &Path, output: &Path, python: bool) -> io::Result<
     let result=(|| {
         if app.is_dir() {copy_tree(&app,&stage)?;} else {copy_tree(&app,&stage.join(app.file_name().unwrap()))?;}
         let tool=env::current_exe()?; let tool=tool.parent().ok_or_else(|| fail("SDK directory is unavailable"))?;
+        if !python && app.is_file() && tool.join("oxide.dll").is_file() {
+            copy_tree(&tool.join("oxide.dll"),&stage.join("oxide.dll"))?;
+        }
         if python {
             let entry=if app.is_dir() {app.join("main.py")} else {app.clone()};
             if !entry.is_file() {return Err(fail("Python directory must contain main.py, or pass its entry script as --app"));}

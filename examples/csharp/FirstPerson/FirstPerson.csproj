@@ -11,14 +11,5 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <Target
-      Name="CopyOxideNative"
-      AfterTargets="Build">
-
-      <Copy
-          SourceFiles="$(MSBuildProjectDirectory)\..\..\..\target\debug\oxide.dll"
-          DestinationFolder="$(OutDir)"
-          SkipUnchangedFiles="true" />
-  </Target>
-
 </Project>
+

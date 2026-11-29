@@ -11,7 +11,7 @@ the C ABI (also used by C++), C#, and Python. Tests belong under `tests/`.
 5. [x] Automatic resource lifetime; no manual asset cleanup in game code.
 6. [x] Raycasting.
 7. [x] API/ABI review and automatic native compatibility checks.
-8. [ ] Asset deployment.
+8. [x] Asset deployment and working-directory-independent loading.
 9. [ ] Performance and memory.
 10. [ ] Release validation.
 11. [ ] Licensing and versioning.
@@ -19,6 +19,6 @@ the C ABI (also used by C++), C#, and Python. Tests belong under `tests/`.
 13. [ ] Reference game.
 14. [ ] Documentation and release-candidate validation.
 
-Items 1–7 are implemented; interactive window/focus checks for item 4 are described
+Items 1–8 are implemented; interactive window/focus checks for item 4 are described
 in [the lifecycle guide](application-lifecycle.md). Completing implementation
 items does not replace the later release-validation and release-candidate steps.

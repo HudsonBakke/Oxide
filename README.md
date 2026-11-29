@@ -158,3 +158,5 @@ Assets and content managers use automatic ownership in every language binding. D
 Per-mesh and automatic DrawMesh world raycasting are available in Rust, C#, Python, and the C ABI. See [ray queries and picking examples](docs/raycasting.md).
 
 See [the API/ABI contract](docs/api-abi.md) for cross-language conventions, automatic compatibility checks, and interop guarantees.
+
+[Asset deployment](docs/asset-deployment.md) covers automatic game-root discovery, writable caches, C# publish output, and the Rust/Python deployment helper.

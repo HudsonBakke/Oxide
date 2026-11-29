@@ -24,7 +24,7 @@ fn relocating_gltf_with_sidecars_rebuilds_disposable_cache() {
     let f=Fixture::new();let root=f.0.join("original");fs::create_dir_all(root.join("assets")).unwrap();
     let mut bytes=Vec::new();for value in [-1.0f32,-1.0,0.0,1.0,-1.0,0.0,0.0,1.0,0.0] {bytes.extend_from_slice(&value.to_le_bytes());}
     fs::write(root.join("assets/mesh.bin"),&bytes).unwrap();
-    fs::write(root.join("assets/mesh.gltf"),r#"{"asset":{"version":"2.0"},"buffers":[{"uri":"mesh.bin","byteLength":36}],"bufferViews":[{"buffer":0,"byteLength":36}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[-1,-1,0],"max":[1,1,0]}],"meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}]}"#).unwrap();
+    fs::write(root.join("assets/mesh.gltf"),r#"{"asset":{"version":"2.0"},"buffers":[{"uri":"mesh.bin","byteLength":36}],"bufferViews":[{"buffer":0,"byteLength":36}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[-1,-1,0],"max":[1,1,0]}],"meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}],"nodes":[{"mesh":0}],"scenes":[{"nodes":[0]}],"scene":0}"#).unwrap();
     let cache=f.0.join("cache");let mut first=ContentManager::with_directories(&root,&cache);
     assert_eq!(first.load::<Mesh>("assets/mesh.gltf").unwrap().vertex_count(),3);
     let relocated=f.0.join("relocated");fs::rename(root,&relocated).unwrap();

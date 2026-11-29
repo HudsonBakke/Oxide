@@ -587,7 +587,7 @@ class ContentManager(_OwnedResource):
 
     Native lifetime is managed automatically; ordinary variables and fields need no cleanup code.
 
-    Paths are relative to the working directory. glTF names select nodes for meshes,
+    Relative paths use the game directory captured when the loader is created. glTF names select nodes for meshes,
     materials for materials, and textures for textures. Cache failures fall back to source import.
     """
 

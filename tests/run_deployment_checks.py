@@ -27,7 +27,10 @@ def assets_at(root):
     (root/'mesh.bin').write_bytes(struct.pack('<9f',-1,-1,0,1,-1,0,0,1,0))
     doc={'asset':{'version':'2.0'},'buffers':[{'uri':'mesh.bin','byteLength':36}],
          'bufferViews':[{'buffer':0,'byteLength':36}], 'accessors':[{'bufferView':0,'componentType':5126,'count':3,'type':'VEC3','min':[-1,-1,0],'max':[1,1,0]}],
-         'meshes':[{'primitives':[{'attributes':{'POSITION':0}}]}]}
+         'meshes':[{'primitives':[{'attributes':{'POSITION':0},'material':0}]}],
+         'nodes':[{'mesh':0}], 'scenes':[{'nodes':[0]}], 'scene':0,
+         'images':[{'uri':'pixel.png'}], 'textures':[{'name':'Surface','source':0}],
+         'materials':[{'name':'Paint','pbrMetallicRoughness':{'baseColorTexture':{'index':0}}}]}
     (root/'mesh.gltf').write_text(json.dumps(doc))
     # A GLB may also reference an external buffer; preserve the same layout.
     encoded=json.dumps(doc).encode();encoded+=b' '*((-len(encoded))%4)
@@ -59,7 +62,7 @@ def checks():
         entry=source/'main.py'
         entry.write_text('''from pathlib import Path
 import oxide
-from oxide import ContentManager, Texture, Mesh
+from oxide import ContentManager, Texture, Mesh, Material
 content=ContentManager()
 root=Path(__file__).resolve().parent
 assert Path(content.root_directory)==root
@@ -68,6 +71,8 @@ assert not Path(content.cache_directory).is_relative_to(root)
 assert content.load(Texture,'assets/pixel.png').width==2
 assert content.load(Mesh,'assets/mesh.gltf').vertex_count==3
 assert content.load(Mesh,'assets/mesh.glb').vertex_count==3
+assert content.load(Material,'assets/mesh.gltf').base_texture.width==2
+assert content.load(Texture,'assets/mesh.glb').width==2
 print('Python relocated deployment passed')
 ''')
         tool=ROOT/'target/debug/oxide-deploy.exe';bundle=source/'dist/Game'
