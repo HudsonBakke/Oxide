@@ -57,7 +57,7 @@ class AbiTests(unittest.TestCase):
         for value in (float('nan'),float('inf'),float('-inf')):
             with self.assertRaises(ValueError): PointLight(Vec3(),Color.WHITE,value)
             with self.assertRaises(ValueError): DirectionalLight(Vec3(value,0,-1),Color.WHITE,1)
-            with self.assertRaises(ValueError): SpotLight(Vec3(),Vec3(0,0,-1),Angle.radians(value),Color.WHITE,1)
+            with self.assertRaises(ValueError): SpotLight(Vec3(),Vec3(0,0,-1),Angle.from_radians(value),Color.WHITE,1)
             light=PointLight(Vec3(),Color.WHITE,1)
             with self.assertRaises(ValueError): light.intensity=value
             self.assertEqual(light.intensity,1)

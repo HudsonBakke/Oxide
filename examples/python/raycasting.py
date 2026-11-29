@@ -23,7 +23,7 @@ class Raycasting(Game):
             self.exit()
         movement = int(keys.is_key_down(Keys.RIGHT)) - int(keys.is_key_down(Keys.LEFT))
         self.transform.translate_by(Vec3(movement*2*time.delta_seconds,0,0))
-        self.transform.rotate_yaw_by(Angle.radians(time.delta_seconds*0.5))
+        self.transform.rotate_yaw_by(Angle.from_radians(time.delta_seconds*0.5))
         # Query logic needs no renderer or scene registration.
         self.hit = raycast_world(self.camera.position,Vec3(0,0,-1),20)
 

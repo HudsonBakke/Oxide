@@ -2,7 +2,7 @@
 import ctypes
 import math
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from oxide.collision import (_NativeWorldRayHit, _begin_draw_frame, _record_drawn_mesh, _clear_drawn_meshes)
 from oxide import raycast_world, _native
 from oxide import Mesh, Vertex, Vec2, Vec3, Transform, RayHit, raycast, InvalidArgumentError
@@ -35,6 +35,22 @@ class RaycastTests(unittest.TestCase):
             self.assertIs(hit.mesh,mesh)
         finally:
             _clear_drawn_meshes()
+
+    def test_demo_update_and_draw_keep_shared_mesh_instance_tags(self):
+        import importlib.util
+        from pathlib import Path
+        from oxide import GameTime, Rect
+        path=Path(__file__).resolve().parents[1]/'examples/python/raycasting.py'
+        spec=importlib.util.spec_from_file_location('raycast_demo',path)
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        demo=module.Raycasting()
+        demo.update(GameTime(1/60,1/60))
+        graphics=Mock(full_rect=Rect(0,0,900,600))
+        demo.draw(graphics)
+        calls=graphics.draw_mesh.call_args_list
+        self.assertEqual([call.kwargs['instance_id'] for call in calls],[1,2])
+        self.assertIs(calls[0].args[0],calls[1].args[0])
 
     def test_layout_hits_misses_and_edits(self):
         self.assertEqual(ctypes.sizeof(RayHit),44)

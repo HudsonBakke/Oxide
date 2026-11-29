@@ -10,7 +10,7 @@ class Angle(ctypes.Structure):
     """Angle stored in radians; construct from radians or degrees explicitly.
 
     Attributes:
-        radians: Creates an angle from a value measured in radians."""
+        radians: Stored angle value in radians; construct with from_radians or degrees."""
 
     _fields_ = [
         ("radians", ctypes.c_float),
