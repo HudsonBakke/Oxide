@@ -25,15 +25,13 @@ def rusttype(value):
 
 def declarations():
     declared={}
-    for result,name,parameters in re.findall(r'OXIDE_API\s+([\w\s*]+?)\s+(oxide_\w+)\s*\((.*?)\)\s*;',HEADER,re.S):
+    for result,name,parameters in re.findall(r'OXIDE_API\s+([^;()]+?)\b(oxide_\w+)\s*\((.*?)\)\s*;',HEADER,re.S):
         args=[]
         for parameter in parameters.split(','):
             parameter=parameter.strip()
             if parameter in ('','void'):continue
             args.append(ctype(re.sub(r'\b\w+\s*$','',parameter)))
         declared[name]=(ctype(result),args)
-    # Pointer-return declaration has no space between '*' and its function name.
-    declared['oxide_last_error_message']=('constchar*',[])
     return declared
 
 

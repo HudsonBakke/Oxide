@@ -25,7 +25,9 @@ export needs a public wrapper: default-value constructors, native allocation
 estimates, destruction functions, and ABI metadata are implementation facilities.
 C++ currently consumes the C header; a C++ object wrapper is outside this release's
 scope. Pure math/value types can represent invalid values; use documented
-constructors and operation constraints. C# `default(T)` zero-initializes a value
+constructors and operation constraints. Light directions require a finite float
+magnitude above 0.000001; intensities are finite and nonnegative, and spot
+half-angles are finite and strictly between zero and pi. C# `default(T)` zero-initializes a value
 and bypasses its constructor. In particular, use `new Transform()` for identity
 placement and constructors for lights, camera rectangles, and shadow defaults.
 
