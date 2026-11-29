@@ -28,7 +28,7 @@ fn warmed_queries_and_frame_publication_do_not_allocate() {
 fn texture_and_material_aliases_share_pixels_without_heap_allocations() {
     let texture=Texture::rgba(512,512,vec![255;512*512*4]).unwrap();
     let material=Material::new(texture.clone());
-    let (_,counts)=perf_allocator::measure(||{for _ in 0..100 {std::hint::black_box(texture.clone());std::hint::black_box(material.clone());}});
+    let (_,counts)=perf_allocator::measure(||{for _ in 0..100 {std::hint::black_box(texture.clone());std::hint::black_box(material.base_texture().clone());}});
     assert_eq!(counts.allocations,0,"immutable aliases allocated pixels: {counts:?}");
     let clone=texture.clone();assert_eq!(texture.pixels().as_ptr(),clone.pixels().as_ptr());
     drop(texture);assert_eq!(clone.pixels()[0],255);

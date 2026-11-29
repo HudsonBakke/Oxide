@@ -19,3 +19,11 @@ pub(crate) fn measure<T>(run:impl FnOnce()->T)->(T,Counts) {
     ACTIVE.with(|cell|{assert!(cell.get().is_none());cell.set(Some(Counts::default()));});
     let reset=Reset;let result=run();let counts=ACTIVE.with(|cell|cell.get().unwrap());drop(reset);(result,counts)
 }
+
+#[test]
+fn allocation_counter_records_only_the_active_window() {
+    let (_,counts)=measure(||{std::hint::black_box(vec![3u8;64]);});
+    assert!(counts.allocations>=1);assert!(counts.bytes>=64);
+    let (_,idle)=measure(||{std::hint::black_box(42u64);});
+    assert_eq!(idle.allocations,0);
+}

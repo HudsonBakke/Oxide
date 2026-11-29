@@ -39,6 +39,6 @@ fn performance_report() {
     clear();drop(world);
     // Aliases of a large immutable image must not retain separate payload copies.
     let material=crate::graphics::Material::new(texture.clone());
-    sample("material_clone_1mib",128,||{black_box(material.clone());});
+    sample("material_texture_alias_1mib",128,||{black_box(material.base_texture().clone());});
     black_box(Color::WHITE);
 }

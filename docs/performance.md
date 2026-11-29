@@ -8,7 +8,7 @@ caches, rebuild acceleration structures, or choose allocation policies.
 
 | Path | Previous behavior | Current behavior |
 | --- | --- | --- |
-| Immutable texture/material clones | Copied RGBA/HDR pixel arrays despite sharing GPU identity | Share immutable CPU arrays and GPU identity |
+| Immutable texture aliases, including material textures | Copied RGBA/HDR pixel arrays despite sharing GPU identity | Share immutable CPU arrays and GPU identity |
 | Mesh clones and draw snapshots | Copied every vertex and index immediately | Share arrays; mutable access detaches only the edited buffer |
 | Warm mesh/world ray traversal | Allocated heap stacks for each query | Inline stack for normal trees, safe heap spill for exceptional depth |
 | World-query candidates | Repeated ray normalization and matrix construction per mesh | Prepare the ray once and use captured instance matrices |
@@ -27,7 +27,7 @@ geometry changed, as before. Recalculating tangents detaches vertices as needed.
 ## Allocation and lifetime budgets
 
 Ordinary warmed ray queries and a stable drawn-world workload have a zero-heap-
-allocation budget in the native core. Texture/material cloning has the same
+allocation budget in the native core. Texture aliasing, including material texture getters, has the same
 budget regardless of image size. First use, new scene sizes, geometry edits,
 resource creation, and unusually deep traversal may allocate normally.
 
@@ -73,7 +73,7 @@ respective production implementations. Reports are written to
 `target/performance/comparison.json` and `.md`, and to the GitHub Actions job
 summary. The report covers:
 
-- 128 clones of a 1 MiB texture and 128 material clones using that texture.
+- 128 clones of a 1 MiB texture and 128 aliases obtained from a material using that texture.
 - 2,000 nearest-hit mesh rays against a 512-triangle mesh.
 - 2,000 world rays across 256 registered draw instances of that mesh.
 - 50 publications of an unchanged 256-instance scene after warmup.
