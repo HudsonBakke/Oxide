@@ -24,8 +24,9 @@ def assets_at(root):
     def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data)&0xffffffff)
     png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',2,2,8,6,0,0,0))+chunk(b'IDAT',zlib.compress((b'\0'+b'\xff\0\0\xff'*2)*2))+chunk(b'IEND',b'')
     (root/'pixel.png').write_bytes(png)
-    (root/'mesh.bin').write_bytes(struct.pack('<9f',-1,-1,0,1,-1,0,0,1,0))
-    doc={'asset':{'version':'2.0'},'buffers':[{'uri':'mesh.bin','byteLength':36}],
+    (root/'bin').mkdir()
+    (root/'bin/mesh.bin').write_bytes(struct.pack('<9f',-1,-1,0,1,-1,0,0,1,0))
+    doc={'asset':{'version':'2.0'},'buffers':[{'uri':'bin/mesh.bin','byteLength':36}],
          'bufferViews':[{'buffer':0,'byteLength':36}], 'accessors':[{'bufferView':0,'componentType':5126,'count':3,'type':'VEC3','min':[-1,-1,0],'max':[1,1,0]}],
          'meshes':[{'primitives':[{'attributes':{'POSITION':0},'material':0}]}],
          'nodes':[{'mesh':0}], 'scenes':[{'nodes':[0]}], 'scene':0,

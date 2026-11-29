@@ -3,7 +3,7 @@
 use std::{env, fs, io, path::{Path,PathBuf}};
 
 fn fail(message: impl Into<String>) -> io::Error { io::Error::other(message.into()) }
-fn copy_tree(source: &Path, destination: &Path) -> io::Result<()> {
+fn copy_tree(source: &Path, destination: &Path, exclude_development: bool) -> io::Result<()> {
     if fs::symlink_metadata(source)?.file_type().is_symlink() { return Err(fail(format!("deployment does not follow symlinks: {}",source.display()))); }
     if source.is_file() {
         if let Some(parent)=destination.parent() {fs::create_dir_all(parent)?;}
@@ -17,8 +17,8 @@ fn copy_tree(source: &Path, destination: &Path) -> io::Result<()> {
         fs::create_dir_all(destination)?;
         for item in fs::read_dir(source)? {
             let item=item?; let name=item.file_name();
-            if matches!(name.to_str(),Some(".git"|"target"|"bin"|"obj"|"dist"|".venv"|"venv"|"__pycache__")) {continue;}
-            copy_tree(&item.path(),&destination.join(name))?;
+            if exclude_development && matches!(name.to_str(),Some(".git"|"target"|"bin"|"obj"|"dist"|".venv"|"venv"|"__pycache__")) {continue;}
+            copy_tree(&item.path(),&destination.join(name),exclude_development)?;
         }
     }
     Ok(())
@@ -54,10 +54,10 @@ fn deploy(app: &Path, assets: &Path, output: &Path, python: bool) -> io::Result<
     if stage.exists() || backup.exists() {return Err(fail("a previous deployment staging directory still exists"));}
     fs::create_dir(&stage)?;
     let result=(|| {
-        if app.is_dir() {copy_tree(&app,&stage)?;} else {copy_tree(&app,&stage.join(app.file_name().unwrap()))?;}
+        if app.is_dir() {copy_tree(&app,&stage,true)?;} else {copy_tree(&app,&stage.join(app.file_name().unwrap()),false)?;}
         let tool=env::current_exe()?; let tool=tool.parent().ok_or_else(|| fail("SDK directory is unavailable"))?;
         if !python && app.is_file() && tool.join("oxide.dll").is_file() {
-            copy_tree(&tool.join("oxide.dll"),&stage.join("oxide.dll"))?;
+            copy_tree(&tool.join("oxide.dll"),&stage.join("oxide.dll"),false)?;
         }
         if python {
             let entry=if app.is_dir() {app.join("main.py")} else {app.clone()};
@@ -68,19 +68,19 @@ fn deploy(app: &Path, assets: &Path, output: &Path, python: bool) -> io::Result<
                 if output.starts_with(project) && !output.strip_prefix(project).ok().and_then(|p| p.components().next()).is_some_and(|c| c.as_os_str()=="dist") {
                     return Err(fail("Python output inside its project must use dist/"));
                 }
-                copy_tree(project,&stage)?;
+                copy_tree(project,&stage,true)?;
             }
             let package=stage.join("oxide");
             if package.exists() {fs::remove_dir_all(&package)?;}
-            copy_tree(&python_bindings(tool)?,&package)?;
+            copy_tree(&python_bindings(tool)?,&package,true)?;
             let library=[tool.join("oxide.dll"),tool.join("oxide/oxide.dll")].into_iter().find(|p| p.is_file())
                 .ok_or_else(|| fail("oxide.dll is missing beside the deployment tool; build the native library first"))?;
-            copy_tree(&library,&package.join("oxide.dll"))?;
+            copy_tree(&library,&package.join("oxide.dll"),false)?;
         }
         // Replace any copied assets with exactly the supplied source tree.
         let staged_assets=stage.join("assets");
         if staged_assets.exists() {fs::remove_dir_all(&staged_assets)?;}
-        copy_tree(&assets,&staged_assets)?;
+        copy_tree(&assets,&staged_assets,false)?;
         fs::write(stage.join("oxide.game"),"Oxide game content root v1\n")?;
         fs::write(stage.join(".oxide-deployment"),"oxide-deploy v1\n")?;
         if output.exists() {fs::rename(&output,&backup)?;}

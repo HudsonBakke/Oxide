@@ -765,7 +765,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
  * ============================================================ */
 
     /**
- * @brief Creates a loader using the default target/oxide-content cache, or a supplied cache directory. Writes a new owned handle on success.
+ * @brief Creates a game-root-relative loader using a per-user writable compiled-content cache. Writes a new owned handle on success.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
@@ -773,7 +773,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
 
     /**
  * @brief Creates an owned content manager with a caller-selected cache directory.
- * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
+ * @param path NUL-terminated UTF-8 cache directory; relative paths are captured against the working directory at construction.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
@@ -813,7 +813,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Loads an owned mesh handle from a source file; multiple compatible glTF objects require a named-subobject load.
  * @param manager Live content-manager handle.
- * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
+ * @param path NUL-terminated UTF-8 asset path; relative paths use the loader's captured game root.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
@@ -823,7 +823,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Loads an owned mesh handle from a source file, selecting a unique, nonempty glTF node name.
  * @param manager Live content-manager handle.
- * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
+ * @param path NUL-terminated UTF-8 asset path; relative paths use the loader's captured game root.
  * @param subobject Nonempty NUL-terminated UTF-8 glTF object name, unique within the selected asset category.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
@@ -835,7 +835,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Loads an owned material handle from a source file; multiple compatible glTF objects require a named-subobject load.
  * @param manager Live content-manager handle.
- * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
+ * @param path NUL-terminated UTF-8 asset path; relative paths use the loader's captured game root.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
@@ -846,7 +846,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Loads an owned material handle from a source file, selecting a unique, nonempty glTF material name.
  * @param manager Live content-manager handle.
- * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
+ * @param path NUL-terminated UTF-8 asset path; relative paths use the loader's captured game root.
  * @param subobject Nonempty NUL-terminated UTF-8 glTF object name, unique within the selected asset category.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
@@ -858,7 +858,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Loads an owned texture handle from a source file; multiple compatible glTF objects require a named-subobject load.
  * @param manager Live content-manager handle.
- * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
+ * @param path NUL-terminated UTF-8 asset path; relative paths use the loader's captured game root.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
  */
@@ -868,7 +868,7 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
     /**
  * @brief Loads an owned texture handle from a source file, selecting a unique, nonempty glTF texture name.
  * @param manager Live content-manager handle.
- * @param path NUL-terminated UTF-8 source or cache-directory path; relative paths use the working directory.
+ * @param path NUL-terminated UTF-8 asset path; relative paths use the loader's captured game root.
  * @param subobject Nonempty NUL-terminated UTF-8 glTF object name, unique within the selected asset category.
  * @param result [out] Non-NULL output pointer. Written on success; inspect only after OXIDE_STATUS_OK. Resource ownership is specified by the operation.
  * @return OXIDE_STATUS_OK on success; otherwise a status code with a thread-local diagnostic.
