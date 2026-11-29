@@ -474,7 +474,7 @@ fn write_mesh(mesh: &Mesh, writer: &mut impl Write) -> ContentResult<()> {
 
     write_vec3(writer, mesh.reference)?;
 
-    for vertex in &mesh.vertices {
+    for vertex in mesh.vertices.iter() {
         write_vec3(writer, vertex.position)?;
 
         write_vec3(writer, vertex.normal)?;
@@ -486,7 +486,7 @@ fn write_mesh(mesh: &Mesh, writer: &mut impl Write) -> ContentResult<()> {
         write_f32(writer, vertex.tangent.w)?;
     }
 
-    for index in &mesh.indices {
+    for index in mesh.indices.iter() {
         writer.write_all(&index.to_le_bytes())?;
     }
 
