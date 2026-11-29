@@ -26,15 +26,15 @@
   </Target>
   <Target Name="OxidePublishGameContent" AfterTargets="Publish" DependsOnTargets="OxideCollectGameContent" Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
     <PropertyGroup>
-      <_OxidePublishDestination>$([System.IO.Path]::GetFullPath('$(PublishDir)assets'))</_OxidePublishDestination>
+      <_OxidePublishDestination>$([System.IO.Path]::GetFullPath('$(PublishDir)/assets'))</_OxidePublishDestination>
     </PropertyGroup>
     <Error Condition="$([System.IO.Path]::GetRelativePath('$(_OxideSource)', '$(_OxidePublishDestination)')) == '.'" Text="Oxide assets cannot be published over their source directory." />
     <Error Condition="Exists('$(_OxidePublishDestination)') and !Exists('$(_OxidePublishDestination)/.oxide-assets')" Text="Refusing to replace an asset publish directory not created by Oxide. Choose a clean publish directory." />
     <RemoveDir Directories="$(_OxidePublishDestination)" />
     <MakeDir Directories="$(_OxidePublishDestination)" />
-    <Copy SourceFiles="@(_OxideAssets)" DestinationFiles="@(_OxideAssets->'$(PublishDir)assets/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(_OxideAssets)" DestinationFiles="@(_OxideAssets->'$(PublishDir)/assets/%(RecursiveDir)%(Filename)%(Extension)')" />
     <WriteLinesToFile File="$(_OxidePublishDestination)/.oxide-assets" Lines="Oxide managed asset output v1" Overwrite="true" />
-    <WriteLinesToFile File="$(PublishDir)oxide.game" Lines="Oxide game content root v1" Overwrite="true" />
+    <WriteLinesToFile File="$(PublishDir)/oxide.game" Lines="Oxide game content root v1" Overwrite="true" />
     <Copy SourceFiles="$(OxideNativeLibrary)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" Condition="'$(OxideNativeLibrary)' != ''" />
   </Target>
 </Project>

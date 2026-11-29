@@ -124,6 +124,9 @@ def _find_library() -> Path:
         if candidate.is_file():
             return candidate
 
+    if (application_directory() / "oxide.game").is_file():
+        raise RuntimeError("The deployed Oxide native runtime is missing. Rebuild the deployment with the SDK tool.")
+
     # Development-tree fallback.
     #
     # _native.py:

@@ -93,6 +93,11 @@ print('Python relocated deployment passed')
         finally:
             for path in python_game.rglob('*'):
                 if path.is_file():path.chmod(0o666)
+        library=python_game/'oxide/oxide.dll'
+        library.rename(library.with_suffix('.missing'))
+        missing=subprocess.run([sys.executable,str(python_game/'main.py')],cwd=foreign,env=env,capture_output=True,text=True)
+        assert missing.returncode!=0 and 'native runtime is missing' in missing.stderr
+        library.with_suffix('.missing').rename(library)
         unsafe=scratch/'unrelated-output';unsafe.mkdir();(unsafe/'keep.txt').write_text('keep')
         result=subprocess.run([str(tool),'--app',str(source),'--assets',str(assets),'--output',str(unsafe),'--python'],capture_output=True)
         assert result.returncode!=0 and (unsafe/'keep.txt').read_text()=='keep'
