@@ -73,6 +73,16 @@ def supplemental_notices(metadata, used):
     return '\n'.join(blocks), inventory
 
 
+def copy_standard_library_notices(sysroot, destination):
+    source = sysroot / 'share/doc/rust'
+    destination.mkdir()
+    for name in ['COPYRIGHT-library.html', 'LICENSE-MIT', 'LICENSE-APACHE']:
+        path = source / name
+        if not path.is_file() or not path.stat().st_size:
+            raise ValueError(f'The selected Rust toolchain is missing its standard-library notice: {path}')
+        shutil.copyfile(path, destination / name)
+
+
 def main():
     tool_root = ROOT / f'target/tools/cargo-about-{TOOL_VERSION}'
     tool = tool_root / 'bin' / ('cargo-about.exe' if os.name == 'nt' else 'cargo-about')
@@ -90,6 +100,8 @@ def main():
     metadata = json.loads(run(['cargo', 'metadata', '--locked', '--format-version', '1',
                                '--filter-platform', TARGET]))
     supplemental, inventory = supplemental_notices(metadata, used)
+    rust_version = run(['rustc', '-vV']).strip()
+    sysroot = Path(run(['rustc', '--print', 'sysroot']).strip())
     output = ROOT / 'target/third-party-notices'
     output.parent.mkdir(exist_ok=True)
     # Write a complete bundle before replacing an earlier successful generation.
@@ -97,17 +109,18 @@ def main():
         stage = Path(scratch)
         for name in ['LICENSE', 'ASSET-NOTICES.md', 'ASSET-LICENSES.json']:
             shutil.copyfile(ROOT / name, stage / name)
-        (stage / 'THIRD-PARTY-NOTICES.txt').write_text(text + '\n' + supplemental, encoding='utf-8')
-        (stage / 'dependencies.json').write_text(payload, encoding='utf-8')
+        copy_standard_library_notices(sysroot, stage / 'rust-standard-library')
+        (stage / 'THIRD-PARTY-NOTICES.txt').write_text(text + '\n' + supplemental, encoding='utf-8', newline='\n')
+        (stage / 'dependencies.json').write_text(payload, encoding='utf-8', newline='\n')
         manifest = {'schema_version': 1, 'engine_version': (ROOT / 'VERSION').read_text().strip(),
-                    'tool': version, 'target': TARGET, 'dependency_count': len(used),
+                    'tool': version, 'rust_toolchain': rust_version, 'target': TARGET, 'dependency_count': len(used),
                     'inputs': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                for name in ['Cargo.toml', 'Cargo.lock', 'about.toml', 'VERSION', 'LICENSE',
                                             'ASSET-NOTICES.md', 'ASSET-LICENSES.json', 'scripts/generate-notices.py']},
                     'source_notices': inventory}
-        manifest['files'] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-                             for path in sorted(stage.iterdir())}
-        (stage / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        manifest['files'] = {path.relative_to(stage).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                             for path in sorted(stage.rglob('*')) if path.is_file()}
+        (stage / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
         if output.exists():
             shutil.rmtree(output)
         shutil.copytree(stage, output)

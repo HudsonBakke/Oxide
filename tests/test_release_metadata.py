@@ -85,6 +85,20 @@ class VersionChecks(unittest.TestCase):
 
 
 class NoticeChecks(unittest.TestCase):
+    def test_standard_library_notices_come_from_the_selected_toolchain(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            source = root / 'toolchain/share/doc/rust'
+            source.mkdir(parents=True)
+            for name in ['COPYRIGHT-library.html', 'LICENSE-MIT', 'LICENSE-APACHE']:
+                (source / name).write_text('Exact toolchain: ' + name)
+            notices.copy_standard_library_notices(root / 'toolchain', root / 'bundle')
+            self.assertEqual((root / 'bundle/COPYRIGHT-library.html').read_bytes(),
+                             (source / 'COPYRIGHT-library.html').read_bytes())
+            (source / 'COPYRIGHT-library.html').unlink()
+            with self.assertRaises(ValueError):
+                notices.copy_standard_library_notices(root / 'toolchain', root / 'missing-bundle')
+
     def test_full_license_text_and_package_attribution_are_preserved(self):
         data = {'licenses': [{'name': 'License name', 'text': 'Original copyright and full terms',
                              'used_by': [{'crate': {'name': 'demo', 'version': '1.0.0'}}]}]}
