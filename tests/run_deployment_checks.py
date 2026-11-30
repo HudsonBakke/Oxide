@@ -1,4 +1,6 @@
 """Build/publish and relocate real C#/Python games, then launch from unrelated folders."""
+import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,7 +41,9 @@ def assets_at(root):
     return root
 
 
-def checks():
+def checks(configuration="Debug"):
+    profile = configuration.lower()
+    native = ROOT / "target" / profile / "oxide.dll"
     with tempfile.TemporaryDirectory(prefix='oxide-deploy-') as scratch:
         scratch=Path(scratch);source=scratch/'project 世界 with spaces';source.mkdir()
         assets=assets_at(source/'assets');foreign=scratch/'foreign';foreign.mkdir()
@@ -47,7 +51,7 @@ def checks():
         env['LOCALAPPDATA']=str(scratch/'user-data')
         # C#: standard publish hooks stage every asset/sidecar and the native runtime.
         publish=scratch/'csharp build'
-        args=['dotnet','publish',ROOT/'tests/deployment/csharp/DeploymentProbe.csproj','--configuration','Debug','--output',publish,f'-p:OxideAssetsDirectory={assets}']
+        args=['dotnet','publish',ROOT/'tests/deployment/csharp/DeploymentProbe.csproj','--configuration',configuration,'--output',publish,f'-p:OxideAssetsDirectory={assets}',f'-p:OxideNativeLibrary={native}']
         run(args,cwd=ROOT)
         (assets/'removed.txt').write_text('stale deployment content')
         run(args+['--no-build'],cwd=ROOT)
@@ -55,6 +59,7 @@ def checks():
         (assets/'removed.txt').unlink()
         run(args+['--no-build'],cwd=ROOT)
         assert not (publish/'assets/removed.txt').exists(), 'stale published file survived'
+        assert hashlib.sha256((publish/'oxide.dll').read_bytes()).digest()==hashlib.sha256(native.read_bytes()).digest()
         relocated=scratch/'relocated-csharp';publish.rename(relocated)
         run(['dotnet',relocated/'DeploymentProbe.dll'],cwd=foreign,env=env)
         assert not (relocated/'target').exists()
@@ -76,13 +81,14 @@ assert content.load(Material,'assets/mesh.gltf').base_texture.width==2
 assert content.load(Texture,'assets/mesh.glb').width==2
 print('Python relocated deployment passed')
 ''')
-        tool=ROOT/'target/debug/oxide-deploy.exe';bundle=source/'dist/Game'
+        tool=ROOT/'target'/profile/'oxide-deploy.exe';bundle=source/'dist/Game'
         run([tool,'--app',source,'--assets',assets,'--output',bundle,'--python'],cwd=foreign)
         (assets/'stale.txt').write_text('stale')
         run([tool,'--app',source,'--assets',assets,'--output',bundle,'--python'],cwd=foreign)
         (assets/'stale.txt').unlink()
         run([tool,'--app',source,'--assets',assets,'--output',bundle,'--python'],cwd=foreign)
         assert not (bundle/'assets/stale.txt').exists()
+        assert hashlib.sha256((bundle/'oxide/oxide.dll').read_bytes()).digest()==hashlib.sha256(native.read_bytes()).digest()
         python_game=scratch/'relocated-python';bundle.rename(python_game)
         # Make every runtime file read-only; the game must not mutate its install.
         for path in python_game.rglob('*'):
@@ -106,7 +112,10 @@ print('Python relocated deployment passed')
 
 
 if __name__=='__main__':
-    try:checks()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--configuration',choices=['Debug','Release'],default='Debug')
+    options=parser.parse_args()
+    try:checks(options.configuration)
     except Exception as error:
         if os.environ.get('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as output:

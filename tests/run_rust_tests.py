@@ -5,10 +5,11 @@ import re
 import subprocess
 import sys
 
+profile = ["--release"] if "--release" in sys.argv else []
 result = subprocess.run(
     ["cargo", "doc", "--locked", "--no-deps"] if "--doc" in sys.argv else
-    ["cargo", "check", "--locked", "--all-targets"] if "--check" in sys.argv else
-    ["cargo", "test", "--locked", "--lib", "--tests", "--", "--test-threads=1", "--nocapture"],
+    ["cargo", "check", "--locked", "--all-targets", *profile] if "--check" in sys.argv else
+    ["cargo", "test", "--locked", "--lib", "--tests", *profile, "--", "--test-threads=1", "--nocapture"],
     stdout=subprocess.PIPE,
     stderr=subprocess.STDOUT,
     text=True,

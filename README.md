@@ -12,6 +12,10 @@ Oxide is a programmatic 3D engine written in Rust, with a C ABI and C# and Pytho
 
 ## Build and run
 
+Contributors can run the complete Debug/Release validation with
+`python tests/run_release_checks.py`. See [release validation](docs/release-validation.md)
+for reports and the interactive hardware checklist.
+
 Run these commands in PowerShell from the repository root:
 
 ```powershell

@@ -4,6 +4,15 @@ Every test, fixture, helper, and test runner lives in this directory. Production
 `src/` contains no test modules, test attributes, or test-only implementations.
 Run commands from the repository root on 64-bit Windows.
 
+For the complete Debug **and** Release gate, run `python tests/run_release_checks.py`.
+This is also the Windows CI entry point. It builds every language example, runs
+the native/binding/deployment suites against each matching DLL, and retains logs
+and reports under `target/release-validation/`. No editable Python install is
+needed for this command. See [release validation](../docs/release-validation.md)
+for prerequisites, failure diagnosis and the separate hardware signoff checklist.
+The runner's process/reporting regressions run with `python -m unittest discover
+-s tests -p test_release_runner.py` and need no graphics or audio device.
+
 ```powershell
 python tests/check_test_layout.py
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-shaders.ps1

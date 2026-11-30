@@ -1,4 +1,6 @@
 """Run binding checks and expose useful failure details in GitHub Actions."""
+import argparse
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -20,11 +22,23 @@ def run(command):
         raise SystemExit(result.returncode)
 
 
-if '--dotnet' in sys.argv:
-    run(['dotnet', 'build', 'bindings/csharp/Oxide.NET/Oxide.NET.csproj', '--configuration', 'Debug', '-warnaserror:CS1591'])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--dotnet', action='store_true')
+parser.add_argument('--configuration', choices=['Debug', 'Release'], default='Debug')
+options = parser.parse_args()
+configuration = ['--configuration', options.configuration]
+native = os.environ.get('OXIDE_LIBRARY')
+native_property = [f'-p:OxideNativeLibrary={Path(native).resolve()}'] if native else []
+
+if options.dotnet:
+    run(['dotnet', 'build', 'bindings/csharp/Oxide.NET/Oxide.NET.csproj', *configuration, '-warnaserror:CS1591', *native_property])
     for project in sorted(Path('examples/csharp').rglob('*.csproj')):
-        run(['dotnet', 'build', str(project), '--configuration', 'Debug'])
-    run(['dotnet', 'run', '--project', 'tests/csharp/Oxide.Tests.csproj'])
+        run(['dotnet', 'build', str(project), *configuration, *native_property])
+    run(['dotnet', 'run', '--project', 'tests/csharp/Oxide.Tests.csproj', *configuration, *native_property])
+    if native:
+        staged = Path('tests/csharp/bin') / options.configuration / 'net10.0/oxide.dll'
+        if hashlib.sha256(staged.read_bytes()).digest() != hashlib.sha256(Path(native).read_bytes()).digest():
+            raise SystemExit('C# checks did not stage the selected native DLL')
 else:
     run([sys.executable, '-m', 'compileall', '-q', 'bindings/python/oxide', 'examples/python', 'tests'])
     run([sys.executable, '-c', 'import oxide; import oxide.app; import oxide.collision; import oxide.content; import oxide.graphics; import oxide.input; import oxide.math'])
