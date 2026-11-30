@@ -114,6 +114,8 @@ class NoticeChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
             (root / 'native').mkdir()
+            (root / 'LICENSES').mkdir()
+            (root / 'LICENSES/Extra.txt').write_text('Additional REUSE license text')
             (root / 'native/NOTICE.txt').write_text('Bundled native copyright')
             (root / 'terms.txt').write_text('Declared license text')
             legacy = b'Original copyright \x93quotation\x94'
@@ -126,7 +128,9 @@ class NoticeChecks(unittest.TestCase):
             text, inventory = notices.supplemental_notices(metadata, {('demo', '1.0.0')}, output)
             self.assertIn('Bundled native copyright', text)
             self.assertIn('Declared license text', text)
-            self.assertEqual({value['path'] for value in inventory}, {'native/NOTICE.txt', 'native/LICENSE-legacy', 'terms.txt'})
+            self.assertEqual({value['path'] for value in inventory},
+                             {'native/NOTICE.txt', 'native/LICENSE-legacy', 'LICENSES/Extra.txt', 'terms.txt'})
+            self.assertIn('Additional REUSE license text', text)
             self.assertIn('Original copyright \u201cquotation\u201d', text)
             self.assertEqual((output / 'demo-1.0.0/native/LICENSE-legacy').read_bytes(), legacy)
             self.assertEqual(next(value['encoding'] for value in inventory if value['path'] == 'native/LICENSE-legacy'), 'windows-1252')

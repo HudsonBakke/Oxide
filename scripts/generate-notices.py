@@ -57,7 +57,9 @@ def supplemental_notices(metadata, used, destination=None):
             if not path.is_file() or path.is_symlink():
                 continue
             name = path.name.upper()
+            relative = path.relative_to(root)
             if not (name.startswith(('LICENSE', 'LICENCE', 'COPYING', 'COPYRIGHT', 'NOTICE', 'PATENTS'))
+                    or any(part.upper() in ('LICENSES', 'LICENCES') for part in relative.parts[:-1])
                     or (declared and path.resolve() == (root / declared).resolve())):
                 continue
             raw = path.read_bytes()
@@ -72,7 +74,7 @@ def supplemental_notices(metadata, used, destination=None):
                     decoded, encoding = raw.decode('cp1252'), 'windows-1252'
                 except UnicodeDecodeError as error:
                     raise ValueError(f'Unrecognized notice encoding requires review: {path}') from error
-            relative = path.relative_to(root).as_posix()
+            relative = relative.as_posix()
             digest = hashlib.sha256(raw).hexdigest()
             bundled = Path(f'{identity[0]}-{identity[1]}') / relative
             if destination is not None:
@@ -131,7 +133,9 @@ def main():
             shutil.copyfile(ROOT / name, stage / name)
         supplemental, inventory = supplemental_notices(metadata, used, stage / 'dependency-source-notices')
         copy_standard_library_notices(sysroot, stage / 'rust-standard-library')
-        (stage / 'THIRD-PARTY-NOTICES.txt').write_text(text + '\n' + supplemental, encoding='utf-8', newline='\n')
+        (stage / 'THIRD-PARTY-NOTICES.txt').write_text(
+            text + '\n' + supplemental + '\nRust standard-library notices: rust-standard-library/COPYRIGHT-library.html\n',
+            encoding='utf-8', newline='\n')
         (stage / 'dependencies.json').write_text(payload, encoding='utf-8', newline='\n')
         manifest = {'schema_version': 1, 'engine_version': (ROOT / 'VERSION').read_text().strip(),
                     'tool': version, 'rust_toolchain': rust_version, 'target': TARGET, 'dependency_count': len(used),
