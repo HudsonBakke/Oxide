@@ -43,7 +43,7 @@ def render(data):
     return '\n'.join(text), used
 
 
-def supplemental_notices(metadata, used):
+def supplemental_notices(metadata, used, destination=None):
     """Preserve source copyright/NOTICE files, including nested bundled native code."""
     blocks, inventory, found = [], [], set()
     for package in sorted(metadata['packages'], key=lambda value: (value['name'], value['version'])):
@@ -63,11 +63,27 @@ def supplemental_notices(metadata, used):
             raw = path.read_bytes()
             if b'\0' in raw:
                 raise ValueError(f'Non-text license/notice file requires review: {path}')
+            try:
+                decoded, encoding = raw.decode('utf-8-sig'), 'utf-8'
+            except UnicodeDecodeError:
+                # Some bundled native projects publish Windows-1252 notices.
+                # Keep the original bytes too; never replace undecodable characters.
+                try:
+                    decoded, encoding = raw.decode('cp1252'), 'windows-1252'
+                except UnicodeDecodeError as error:
+                    raise ValueError(f'Unrecognized notice encoding requires review: {path}') from error
             relative = path.relative_to(root).as_posix()
             digest = hashlib.sha256(raw).hexdigest()
-            inventory.append({'crate': identity[0], 'version': identity[1], 'path': relative, 'sha256': digest})
+            bundled = Path(f'{identity[0]}-{identity[1]}') / relative
+            if destination is not None:
+                target = destination / bundled
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(raw)
+            inventory.append({'crate': identity[0], 'version': identity[1], 'path': relative,
+                              'sha256': digest, 'encoding': encoding,
+                              'bundle_path': 'dependency-source-notices/' + bundled.as_posix()})
             blocks += ['=' * 72, f'{identity[0]} {identity[1]} / {relative}', '',
-                       raw.decode('utf-8-sig'), '']
+                       decoded, '']
     if found != used:
         raise ValueError(f'Missing dependency source metadata: {sorted(used - found)}')
     return '\n'.join(blocks), inventory
@@ -104,7 +120,6 @@ def main():
     text, used = render(data)
     metadata = json.loads(run(['cargo', 'metadata', '--locked', '--format-version', '1',
                                '--filter-platform', TARGET]))
-    supplemental, inventory = supplemental_notices(metadata, used)
     rust_version = run(['rustc', '-vV']).strip()
     sysroot = Path(run(['rustc', '--print', 'sysroot']).strip())
     output = ROOT / 'target/third-party-notices'
@@ -114,6 +129,7 @@ def main():
         stage = Path(scratch)
         for name in ['LICENSE', 'ASSET-NOTICES.md', 'ASSET-LICENSES.json']:
             shutil.copyfile(ROOT / name, stage / name)
+        supplemental, inventory = supplemental_notices(metadata, used, stage / 'dependency-source-notices')
         copy_standard_library_notices(sysroot, stage / 'rust-standard-library')
         (stage / 'THIRD-PARTY-NOTICES.txt').write_text(text + '\n' + supplemental, encoding='utf-8', newline='\n')
         (stage / 'dependencies.json').write_text(payload, encoding='utf-8', newline='\n')

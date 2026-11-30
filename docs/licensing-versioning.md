@@ -30,6 +30,9 @@ The generated `target/third-party-notices/` bundle contains:
   plus license/copyright/NOTICE files found in the dependency sources, including
   nested bundled native code.
 - `dependencies.json`: the detailed cargo-about report.
+- `dependency-source-notices/`: byte-for-byte source notices, including legacy
+  Windows-1252 files. The readable text report converts these to UTF-8, and the
+  manifest records each detected encoding and original hash.
 - `rust-standard-library/`: Rust's standard-library copyright report and MIT/Apache
   texts copied from the actual build toolchain, which is recorded in the manifest.
 - `manifest.json`: the tool/version/target, dependency count, input hashes and

@@ -116,12 +116,20 @@ class NoticeChecks(unittest.TestCase):
             (root / 'native').mkdir()
             (root / 'native/NOTICE.txt').write_text('Bundled native copyright')
             (root / 'terms.txt').write_text('Declared license text')
+            legacy = b'Original copyright \x93quotation\x94'
+            (root / 'native/LICENSE-legacy').write_bytes(legacy)
             metadata = {'packages': [{'name': 'demo', 'version': '1.0.0',
                                      'manifest_path': str(root / 'Cargo.toml'), 'license_file': 'terms.txt'}]}
-            text, inventory = notices.supplemental_notices(metadata, {('demo', '1.0.0')})
+            # Keep the output outside the source tree so it cannot be rescanned.
+            output = root.parent / (root.name + '-notices')
+            self.addCleanup(shutil.rmtree, output, True)
+            text, inventory = notices.supplemental_notices(metadata, {('demo', '1.0.0')}, output)
             self.assertIn('Bundled native copyright', text)
             self.assertIn('Declared license text', text)
-            self.assertEqual({value['path'] for value in inventory}, {'native/NOTICE.txt', 'terms.txt'})
+            self.assertEqual({value['path'] for value in inventory}, {'native/NOTICE.txt', 'native/LICENSE-legacy', 'terms.txt'})
+            self.assertIn('Original copyright \u201cquotation\u201d', text)
+            self.assertEqual((output / 'demo-1.0.0/native/LICENSE-legacy').read_bytes(), legacy)
+            self.assertEqual(next(value['encoding'] for value in inventory if value['path'] == 'native/LICENSE-legacy'), 'windows-1252')
             self.assertTrue(all(len(value['sha256']) == 64 for value in inventory))
             with self.assertRaises(ValueError):
                 notices.supplemental_notices(metadata, {('absent', '1.0.0')})
