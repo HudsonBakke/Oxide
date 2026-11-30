@@ -42,7 +42,8 @@ jobs:
           architecture: x64
 
       - name: Cache the pinned license-report tool
-        uses: actions/cache@v4
+        id: notice_tool_cache
+        uses: actions/cache/restore@v4
         with:
           path: target/tools/cargo-about-0.9.3
           key: cargo-about-0.9.3-windows-x64-v1
@@ -54,6 +55,13 @@ jobs:
       - name: 'Release validation failure: ${{ steps.release_check.outputs.detail }}'
         if: failure() && steps.release_check.outcome == 'failure'
         run: exit 1
+
+      - name: Preserve the built notice tool even if validation fails
+        if: always() && steps.notice_tool_cache.outputs.cache-hit != 'true' && hashFiles('target/tools/cargo-about-0.9.3/bin/cargo-about.exe') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: target/tools/cargo-about-0.9.3
+          key: cargo-about-0.9.3-windows-x64-v1
 
       - name: Retain release validation reports and logs
         if: always()

@@ -11,7 +11,8 @@ This is the same command used by Windows CI on pushes, pull requests and manual
 workflow runs. It requires 64-bit Python 3.11+, stable Rust/MSVC, the .NET 10 SDK,
 the Visual Studio C++ tools/Windows SDK, and DXC. It discovers Visual Studio and
 PowerShell; an activated developer shell and an editable Python installation are
-unnecessary. It does not change the machine execution policy or install packages.
+unnecessary. It does not change the machine execution policy or install language
+bindings globally; its notice tool is built locally under `target/tools`.
 Run against the default `target` directory with no `CARGO_TARGET_DIR` override.
 
 The gate compiles all embedded shaders, checks the test layout/API contract and

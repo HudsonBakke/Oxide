@@ -93,8 +93,13 @@ def main():
     version = run([tool, '--version']).strip()
     if version != f'cargo-about {TOOL_VERSION}':
         raise ValueError(f'Unexpected notice tool: {version}')
-    payload = run([tool, 'generate', '--locked', '--fail', '--format', 'json',
-                   '--config', ROOT / 'about.toml', '--manifest-path', ROOT / 'Cargo.toml'])
+    # cargo-about deliberately rejects redirected stdout under PowerShell.
+    with tempfile.TemporaryDirectory(prefix='oxide-about-') as scratch:
+        report = Path(scratch) / 'dependencies.json'
+        run([tool, 'generate', '--locked', '--fail', '--format', 'json',
+             '--config', ROOT / 'about.toml', '--manifest-path', ROOT / 'Cargo.toml',
+             '--output-file', report])
+        payload = report.read_text(encoding='utf-8')
     data = json.loads(payload)
     text, used = render(data)
     metadata = json.loads(run(['cargo', 'metadata', '--locked', '--format-version', '1',

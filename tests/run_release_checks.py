@@ -182,7 +182,8 @@ def main():
     if error:
         print(error, file=sys.stderr)
         if os.environ.get('GITHUB_OUTPUT'):
-            detail = re.sub(r'\s+', ' ', error)[-2500:]
+            detail = re.sub(r'\x1b\[[0-9;]*m', '', error)
+            detail = re.sub(r'\s+', ' ', detail)[-2500:]
             with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as output:
                 output.write('detail=' + detail + '\n')
     print(f'Release validation report: {directory / "report.md"}')
