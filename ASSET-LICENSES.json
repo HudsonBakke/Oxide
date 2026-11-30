@@ -1,0 +1,39 @@
+{
+  "license": "MIT",
+  "author": "Hudson Bakke",
+  "source": "Original assets; ownership confirmed by the author on 2026-11-30",
+  "files": [
+    {
+      "path": "assets/blender_cube.glb",
+      "git_blob_sha1": "fe1308a91f6398587ea84edef3105f753a6f76d4"
+    },
+    {
+      "path": "assets/brick.jpg",
+      "git_blob_sha1": "2d9c9539dc1b855b357e6361eca20f43db8fc48c"
+    },
+    {
+      "path": "assets/hdr_background_test.exr",
+      "git_blob_sha1": "8b856bcea278b6483bc5515cf3beb4b35208a0c4"
+    },
+    {
+      "path": "assets/hierarchy_cube.glb",
+      "git_blob_sha1": "6ee3938fbcd1d1542ecf39314cf6a7f206150e66"
+    },
+    {
+      "path": "assets/material_cube.glb",
+      "git_blob_sha1": "6220b8f02d04c3184b1fbfdd3e6d7929bb74016d"
+    },
+    {
+      "path": "assets/test_character.glb",
+      "git_blob_sha1": "6e90ea9010f3f8a209342af765d0ba82ed9a8142"
+    },
+    {
+      "path": "assets/textured_material_cube.glb",
+      "git_blob_sha1": "ac0a357199dc84d3e20b949dfe2ab14d0428a15d"
+    },
+    {
+      "path": "assets/transformed_cube.glb",
+      "git_blob_sha1": "8637d26a4636df33f306032b9c36258110af287c"
+    }
+  ]
+}

@@ -103,6 +103,7 @@ fn run() -> io::Result<()> {
             Some("--assets") => assets=Some(PathBuf::from(args.next().ok_or_else(|| fail("--assets requires a path"))?)),
             Some("--output") => output=Some(PathBuf::from(args.next().ok_or_else(|| fail("--output requires a path"))?)),
             Some("--python") => python=true,
+            Some("--version"|"-V") => {println!("oxide-deploy {}",env!("CARGO_PKG_VERSION"));return Ok(());}
             Some("--help"|"-h") => {println!("oxide-deploy --app <binary-or-directory> --assets <directory> --output <directory> [--python]\nPython: use a project directory containing main.py, or its entry script. The SDK supplies bindings and oxide.dll automatically.");return Ok(());}
             _ => return Err(fail(format!("unknown argument: {}",argument.to_string_lossy()))),
         }

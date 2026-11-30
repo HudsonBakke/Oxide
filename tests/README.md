@@ -10,8 +10,12 @@ the native/binding/deployment suites against each matching DLL, and retains logs
 and reports under `target/release-validation/`. No editable Python install is
 needed for this command. See [release validation](../docs/release-validation.md)
 for prerequisites, failure diagnosis and the separate hardware signoff checklist.
-The runner's process/reporting regressions run with `python -m unittest discover
--s tests -p test_release_runner.py` and need no graphics or audio device.
+The runner/version/notice regressions run with `python -m unittest discover
+-s tests -p "test_*.py"` and need no graphics or audio device.
+
+`check_release_metadata.py` guards version/license metadata, release tag spelling
+and sample-asset provenance. The full gate also runs `scripts/generate-notices.py`
+to produce full locked dependency texts under `target/third-party-notices/`.
 
 ```powershell
 python tests/check_test_layout.py

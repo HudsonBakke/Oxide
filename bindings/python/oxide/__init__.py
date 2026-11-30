@@ -1,5 +1,7 @@
 """Public Python interface to Oxide. Build the native DLL before importing this package."""
 
+from ._version import __version__
+
 from .input import (
     Keyboard,
     KeyboardState,

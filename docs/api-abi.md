@@ -40,7 +40,7 @@ and native contract revision **1**. Older libraries without the bootstrap export
 and libraries reporting a different revision fail with an actionable diagnostic,
 before game resources are created. No game-code initialization call is required.
 
-This number is independent of the eventual package/engine semantic version.
+This number is independent of the [package/engine semantic version](licensing-versioning.md).
 Increment it when the published native contract changes: exported functions,
 required entry points, parameter/return conventions, wire layouts, enum meanings,
 or ownership rules. Update the matching binding constants and reviewed baselines

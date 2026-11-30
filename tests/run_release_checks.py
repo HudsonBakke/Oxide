@@ -20,8 +20,10 @@ def plan(profiles):
     """Use the same runners as development CI, with explicit native build selection."""
     python = sys.executable
     steps = [
-        ('Test runner regressions', [python, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_release_runner.py'], None),
+        ('Test runner regressions', [python, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'], None),
         ('Consolidated test layout', [python, 'tests/check_test_layout.py'], None),
+        ('Version, license and asset provenance', [python, 'tests/check_release_metadata.py'], None),
+        ('Locked dependency notices', [python, 'scripts/generate-notices.py'], None),
         ('API contract', [python, 'tests/check_api_contract.py'], None),
         ('Embedded shaders', [python, 'tests/run_shader_checks.py'], None),
         ('Rust documentation', [python, 'tests/run_rust_tests.py', '--doc'], None),

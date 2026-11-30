@@ -2,6 +2,10 @@
 name = "oxide"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "A programmatic 3D engine with Rust, C, C# and Python interfaces"
+repository = "https://github.com/HudsonBakke/Oxide"
+readme = "README.md"
 
 [lib]
 crate-type = ["rlib", "cdylib"]

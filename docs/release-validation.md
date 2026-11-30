@@ -17,6 +17,11 @@ Run against the default `target` directory with no `CARGO_TARGET_DIR` override.
 The gate compiles all embedded shaders, checks the test layout/API contract and
 Rust documentation, then runs **both Debug and Release**:
 
+It also checks synchronized versions, MIT declarations and sample-asset provenance,
+and generates the locked dependency license bundle. The pinned local notice tool
+is built automatically on first use; this requires network access and can add
+several minutes. See [licensing and versioning](licensing-versioning.md).
+
 - Rust warning checks, integration tests, D3D12 WARP pixel readbacks, lifetime and
   allocation budgets; builds of the native DLL, tools and every Rust example.
 - MSVC C and C++ header/link/runtime ABI checks; compilation of the C example.

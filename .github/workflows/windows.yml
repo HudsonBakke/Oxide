@@ -41,6 +41,12 @@ jobs:
           python-version: '3.11'
           architecture: x64
 
+      - name: Cache the pinned license-report tool
+        uses: actions/cache@v4
+        with:
+          path: target/tools/cargo-about-0.9.3
+          key: cargo-about-0.9.3-windows-x64-v1
+
       - name: Validate Debug and Release across all languages
         id: release_check
         run: python tests/run_release_checks.py
@@ -54,7 +60,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-validation-${{ github.sha }}
-          path: target/release-validation/
+          path: |
+            target/release-validation/
+            target/third-party-notices/
           if-no-files-found: error
 
   performance:

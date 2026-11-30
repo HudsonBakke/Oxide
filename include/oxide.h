@@ -1,6 +1,9 @@
 #ifndef OXIDE_H
 #define OXIDE_H
 
+/** Engine package SemVer; independent of OXIDE_ABI_VERSION. */
+#define OXIDE_VERSION "0.1.0"
+
 /**
  * @file oxide.h
  * @brief C interface to the Oxide engine.

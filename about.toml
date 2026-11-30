@@ -1,0 +1,11 @@
+# License choices for the locked Windows SDK/runtime dependency graph.
+# New license families need an explicit review; never accept every license.
+accepted = [
+    "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib",
+    "Unicode-3.0", "CC0-1.0", "Unlicense", "BSL-1.0",
+]
+targets = ["x86_64-pc-windows-msvc"]
+# Include build tools and development dependencies as a conservative SDK superset.
+ignore-build-dependencies = false
+ignore-dev-dependencies = false
+ignore-transitive-dependencies = false

@@ -2,6 +2,10 @@
 
 Oxide is a programmatic 3D engine written in Rust, with a C ABI and C# and Python bindings. The current graphics backend requires **64-bit Windows and Direct3D 12**.
 
+Oxide is **MIT licensed** and currently at **0.1.0 (unreleased development)**.
+See [licensing and versioning](docs/licensing-versioning.md),
+[asset notices](ASSET-NOTICES.md), and the [changelog](CHANGELOG.md).
+
 ## Prerequisites
 
 - Rust stable, using the `x86_64-pc-windows-msvc` toolchain.
