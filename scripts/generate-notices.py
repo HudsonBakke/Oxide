@@ -94,10 +94,15 @@ def supplemental_notices(metadata, used, destination=None):
 def copy_standard_library_notices(sysroot, destination):
     source = sysroot / 'share/doc/rust'
     destination.mkdir()
-    for name in ['COPYRIGHT-library.html', 'LICENSE-MIT', 'LICENSE-APACHE']:
-        path = source / name
-        if not path.is_file() or not path.stat().st_size:
-            raise ValueError(f'The selected Rust toolchain is missing its standard-library notice: {path}')
+    for name, alternatives in [
+        ('COPYRIGHT-library.html', ['COPYRIGHT-library.html']),
+        ('LICENSE-MIT', ['LICENSE-MIT', 'licenses/MIT.txt']),
+        ('LICENSE-APACHE', ['LICENSE-APACHE', 'licenses/Apache-2.0.txt']),
+    ]:
+        path = next((source / value for value in alternatives
+                     if (source / value).is_file() and (source / value).stat().st_size), None)
+        if path is None:
+            raise ValueError(f'The selected Rust toolchain is missing {name}; checked {alternatives} under {source}')
         shutil.copyfile(path, destination / name)
 
 

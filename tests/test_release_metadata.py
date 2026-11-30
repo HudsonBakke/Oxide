@@ -95,6 +95,13 @@ class NoticeChecks(unittest.TestCase):
             notices.copy_standard_library_notices(root / 'toolchain', root / 'bundle')
             self.assertEqual((root / 'bundle/COPYRIGHT-library.html').read_bytes(),
                              (source / 'COPYRIGHT-library.html').read_bytes())
+            # New REUSE-based distributions move license texts into licenses/.
+            (source / 'licenses').mkdir()
+            (source / 'LICENSE-MIT').rename(source / 'licenses/MIT.txt')
+            (source / 'LICENSE-APACHE').rename(source / 'licenses/Apache-2.0.txt')
+            notices.copy_standard_library_notices(root / 'toolchain', root / 'reuse-bundle')
+            self.assertEqual((root / 'reuse-bundle/LICENSE-MIT').read_bytes(),
+                             (source / 'licenses/MIT.txt').read_bytes())
             (source / 'COPYRIGHT-library.html').unlink()
             with self.assertRaises(ValueError):
                 notices.copy_standard_library_notices(root / 'toolchain', root / 'missing-bundle')
