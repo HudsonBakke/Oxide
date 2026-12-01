@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OxideAssetsDirectory Condition="'$(OxideAssetsDirectory)' == ''">$(MSBuildProjectDirectory)/assets</OxideAssetsDirectory>
   </PropertyGroup>
-  <Target Name="OxideCollectNotices">
+  <Target Name="OxideCollectNotices" Condition="'$(OxideNoticeDirectory)' != ''">
     <ItemGroup><_OxideNotices Include="$(OxideNoticeDirectory)/**/*" /></ItemGroup>
   </Target>
   <Target Name="OxideCopyNotices" AfterTargets="Build" DependsOnTargets="OxideCollectNotices" Condition="('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(OxideNoticeDirectory)' != ''">

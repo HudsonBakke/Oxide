@@ -69,10 +69,21 @@ def main():
         with zipfile.ZipFile(sdk_archive) as archive:
             archive.extractall(scratch / 'sdk')
         sdk = scratch / 'sdk' / sdk_archive.stem
+        with zipfile.ZipFile(next(packages.glob('*.nupkg'))) as archive:
+            required = {'buildTransitive/Oxide.NET.props', 'buildTransitive/Oxide.NET.targets',
+                        'buildTransitive/Oxide.Content.targets', 'runtimes/win-x64/native/oxide.dll'}
+            assert required.issubset(archive.namelist()), f'NuGet archive is missing build integration: {archive.namelist()}'
         assert digest(sdk / 'bin/oxide.dll') == manifest['native_sha256']
         check_notices(sdk / 'licenses')
+        check_notices(sdk / 'rust/licenses')
         tool = sdk / 'bin/oxide-deploy.exe'
         assert run([tool, '--version'], cwd=foreign, env=runtime_environment).strip() == f'oxide-deploy {version}'
+        launcher = sdk / 'starters/python/run.py'
+        run([sys.executable, launcher, '--install-only'], cwd=foreign, env=environment)
+        stamp = sdk / 'starters/python/.venv/.oxide-wheel'
+        before = stamp.stat().st_mtime_ns
+        run([sys.executable, launcher, '--install-only'], cwd=foreign, env=environment)
+        assert stamp.stat().st_mtime_ns == before, 'Starter reinstalled an unchanged wheel'
         for name, expected in manifest['shaders'].items():
             shader = sdk / 'rust/shaders/compiled' / name
             assert digest(shader) == expected
@@ -91,6 +102,7 @@ def main():
         run([python, '-m', 'pip', 'install', '--no-index', '--no-deps', wheel], cwd=foreign, env=environment)
         probe = scratch / 'python-game'
         probe.mkdir()
+        shutil.copyfile(launcher, probe / 'run.py')
         shutil.copytree(assets, probe / 'assets')
         (probe / 'main.py').write_text('''from pathlib import Path
 import oxide
@@ -111,12 +123,19 @@ print('Installed Python package passed')
         (installed / 'oxide.missing').rename(installed / 'oxide.dll')
         deployed = scratch / 'python-deployed'
         # Deploy against the SDK, not the development checkout or editable bindings.
-        (probe / 'main.py').write_text((probe / 'main.py').read_text().replace("assert 'site-packages' in str(Path(oxide.__file__).resolve()), oxide.__file__", ''), encoding='utf-8')
+        (probe / 'main.py').write_text((probe / 'main.py').read_text().replace(
+            "assert 'site-packages' in str(Path(oxide.__file__).resolve()), oxide.__file__",
+            'assert Path(oxide.__file__).resolve().is_relative_to(Path(__file__).resolve().parent)'), encoding='utf-8')
+        (sdk / 'bin/oxide/sdk-origin.txt').write_text('SDK binding package')
+        (sdk / 'licenses/sdk-origin.txt').write_text('SDK notices')
         run([tool, '--app', probe, '--assets', assets, '--output', deployed, '--python'], cwd=foreign, env=runtime_environment)
         relocated = scratch / 'python-relocated'
         deployed.rename(relocated)
         check_notices(relocated / 'oxide-licenses')
+        assert (relocated / 'oxide/sdk-origin.txt').read_text() == 'SDK binding package'
+        assert (relocated / 'oxide-licenses/sdk-origin.txt').read_text() == 'SDK notices'
         run([python, relocated / 'main.py'], cwd=foreign, env=runtime_environment)
+        run([python, relocated / 'run.py'], cwd=foreign, env=runtime_environment)
 
         # Transitive NuGet consumption through an ordinary project reference.
         managed = scratch / 'managed'
@@ -182,6 +201,8 @@ fn main() {
         run([tool, '--app', executable, '--assets', assets, '--output', rust_deployed], cwd=foreign, env=runtime_environment)
         run([rust_deployed / executable.name], cwd=foreign, env=runtime_environment)
         check_notices(rust_deployed / 'oxide-licenses')
+        run([dotnet, 'build', sdk / 'starters/csharp/Game.csproj', '--configuration', 'Release', '-p:NuGetAudit=false'], env=environment)
+        run(['cargo', 'build', '--release'], cwd=sdk / 'starters/rust', env=environment)
     print('Packaged consumer and relocation checks passed', flush=True)
 
 

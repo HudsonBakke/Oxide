@@ -30,9 +30,11 @@ Keep the SDK structure intact so its local package references resolve.
 - **Rust:** from `starters/rust`, run `cargo run`. Cargo builds from the SDK crate
   and fetches its dependencies as usual. The supplied configuration selects
   Windows x64 and a static C runtime.
-- **Python:** install the wheel in `packages/` once with
-  `python -m pip install <wheel-path>`, then run `python main.py` from
-  `starters/python`. Virtual environments work; repeated runs need no reinstall.
+- **Python:** from `starters/python`, run `python run.py`. Generated startup
+  boilerplate creates a virtual environment and installs the SDK wheel on first
+  run. Later runs reuse it. Game code lives in `main.py`; no environment handling
+  or resource cleanup is added to the Game class. Existing projects can install
+  the wheel directly once, using their chosen interpreter/environment.
 - **C/C++:** from `starters/c`, run `cmake -S . -B build`, then
   `cmake --build build --config Release`. Run `build/Release/MyGame.exe`.
   `oxide_add_game` handles linking and runtime staging. C++ uses the C ABI;

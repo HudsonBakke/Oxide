@@ -110,10 +110,12 @@ def starters(sdk, version):
         '<Nullable>enable</Nullable></PropertyGroup><ItemGroup>'
         f'<PackageReference Include="Oxide.NET" Version="{version}" /></ItemGroup></Project>', encoding='utf-8')
     (directory / 'csharp/NuGet.config').write_text(
-        '<configuration><packageSources><clear/><add key="OxideSDK" value="../../packages" />'
+        '<configuration><config><add key="globalPackagesFolder" value=".packages" /></config>'
+        '<packageSources><clear/><add key="OxideSDK" value="../../packages" />'
         '<add key="nuget.org" value="https://api.nuget.org/v3/index.json" />'
         '</packageSources></configuration>', encoding='utf-8')
     shutil.copyfile(ROOT / 'examples/python/hello_window.py', directory / 'python/main.py')
+    shutil.copyfile(ROOT / 'packaging/starters/python/run.py', directory / 'python/run.py')
     shutil.copyfile(ROOT / 'examples/c/hello_window.c', directory / 'c/main.c')
     (directory / 'c/CMakeLists.txt').write_text(
         'cmake_minimum_required(VERSION 3.20)\nproject(MyGame C)\n'
@@ -192,7 +194,7 @@ def main():
             'Native runtime, precompiled shaders, bindings and notices are included.\n\n'
             '* Rust: open starters/rust and run `cargo run`.\n'
             '* C#: open starters/csharp and run `dotnet run`.\n'
-            f'* Python: install `packages/oxide_engine-{python_version}-py3-none-win_amd64.whl`, then run starters/python/main.py.\n'
+            '* Python: open starters/python and run `python run.py`; first run prepares its environment automatically.\n'
             '* C/C++: configure starters/c with CMake, then build and run MyGame.\n\n'
             'Only the chosen language/toolchain must be installed. No DXC, DLL copying or resource cleanup in game code.\n'
             'For deployment use bin/oxide-deploy, or standard dotnet publish for C#.\n', encoding='utf-8')
