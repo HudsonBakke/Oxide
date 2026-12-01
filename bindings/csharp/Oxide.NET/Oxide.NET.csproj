@@ -14,7 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(OxidePackageNativeDirectory)/oxide.dll" Pack="true" PackagePath="runtimes/win-x64/native/" Condition="'$(OxidePackageNativeDirectory)' != ''" />
-    <None Include="$(OxidePackageNoticesDirectory)/**/*" Pack="true" PackagePath="licenses/%(RecursiveDir)" Condition="'$(OxidePackageNoticesDirectory)' != ''" />
+    <None Include="$(OxidePackageNoticesDirectory)/**/*" Pack="true" PackagePath="licenses/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(OxidePackageNoticesDirectory)' != ''" />
     <None Remove="build/Oxide.NET.props;build/Oxide.NET.targets;build/Oxide.Content.targets" />
     <None Include="build/Oxide.NET.props" Pack="true" PackagePath="buildTransitive/Oxide.NET.props" />
     <None Include="build/Oxide.NET.targets" Pack="true" PackagePath="buildTransitive/Oxide.NET.targets" />

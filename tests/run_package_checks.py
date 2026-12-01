@@ -73,6 +73,12 @@ def main():
             required = {'buildTransitive/Oxide.NET.props', 'buildTransitive/Oxide.NET.targets',
                         'buildTransitive/Oxide.Content.targets', 'runtimes/win-x64/native/oxide.dll'}
             assert required.issubset(archive.namelist()), f'NuGet archive is missing build integration: {archive.namelist()}'
+            expected_notices = json.loads((ROOT / 'target/third-party-notices/manifest.json').read_text())
+            for name, expected in expected_notices['files'].items():
+                entry = 'licenses/' + name
+                matches = [value for value in archive.namelist() if value.endswith('/' + Path(name).name)]
+                assert entry in archive.namelist(), f'NuGet notice path missing: {entry}; actual candidates: {matches[:12]}'
+                assert hashlib.sha256(archive.read(entry)).hexdigest() == expected, entry
         assert digest(sdk / 'bin/oxide.dll') == manifest['native_sha256']
         check_notices(sdk / 'licenses')
         check_notices(sdk / 'rust/licenses')
