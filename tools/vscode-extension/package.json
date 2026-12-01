@@ -7,10 +7,13 @@
   "license": "MIT",
   "engines": { "vscode": "^1.100.0" },
   "categories": ["Other"],
-  "activationEvents": ["onCommand:oxide.createGame"],
+  "activationEvents": ["onCommand:oxide.createGame", "onCommand:oxide.refreshSdk"],
   "main": "./out/extension.js",
   "contributes": {
-    "commands": [{ "command": "oxide.createGame", "title": "Create New Game", "category": "Oxide" }],
+    "commands": [
+      { "command": "oxide.createGame", "title": "Create New Game", "category": "Oxide" },
+      { "command": "oxide.refreshSdk", "title": "Refresh Installed SDK", "category": "Oxide" }
+    ],
     "configuration": {
       "title": "Oxide",
       "properties": {
@@ -18,7 +21,13 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Path to an extracted Oxide Windows x64 SDK."
+          "description": "Optional development override pointing to an extracted Oxide Windows x64 SDK. Leave empty to download and cache the published SDK automatically."
+        },
+        "oxide.sdkRelease": {
+          "type": "string",
+          "default": "sdk-development",
+          "scope": "machine",
+          "description": "GitHub release tag used for automatic SDK installation."
         }
       }
     }
@@ -29,7 +38,11 @@
     "test": "npm run compile && node --test out/test/**/*.test.js",
     "vscode:prepublish": "npm run compile"
   },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  },
   "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
     "@types/node": "^24.0.0",
     "@types/vscode": "^1.100.0",
     "typescript": "^5.9.0"

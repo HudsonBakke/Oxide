@@ -1,6 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { LanguageDescription, languageDescriptions, validateProjectName } from './core.js';
+import { resolveSdk } from './sdk.js';
 
 async function exists(uri: vscode.Uri): Promise<boolean> {
   try { await vscode.workspace.fs.stat(uri); return true; } catch { return false; }
@@ -16,20 +17,35 @@ async function copyDirectory(source: vscode.Uri, destination: vscode.Uri): Promi
   }
 }
 
-async function resolveSdk(): Promise<vscode.Uri | undefined> {
-  const configuration = vscode.workspace.getConfiguration('oxide');
-  const configured = configuration.get<string>('sdkPath', '').trim();
-  if (configured !== '') return vscode.Uri.file(configured);
-  const selected = await vscode.window.showOpenDialog({
-    canSelectFiles: false, canSelectFolders: true, canSelectMany: false,
-    openLabel: 'Use SDK', title: 'Select the extracted Oxide SDK'
-  });
-  if (selected === undefined) return undefined;
-  await configuration.update('sdkPath', selected[0].fsPath, vscode.ConfigurationTarget.Global);
-  return selected[0];
+async function replaceInFile(file: vscode.Uri, search: string, replacement: string): Promise<void> {
+  const original = Buffer.from(await vscode.workspace.fs.readFile(file)).toString('utf8');
+  if (!original.includes(search)) throw new Error(`The SDK starter has an unexpected format: ${file.fsPath}`);
+  await vscode.workspace.fs.writeFile(file, Buffer.from(original.replace(search, replacement), 'utf8'));
 }
 
-export async function createGame(): Promise<void> {
+async function materializeDependencies(
+  language: LanguageDescription,
+  sdk: vscode.Uri,
+  project: vscode.Uri
+): Promise<void> {
+  const privateDirectory = vscode.Uri.joinPath(project, '.oxide');
+  if (language.id === 'rust') {
+    await copyDirectory(vscode.Uri.joinPath(sdk, 'rust'), vscode.Uri.joinPath(privateDirectory, 'rust'));
+    await replaceInFile(vscode.Uri.joinPath(project, 'Cargo.toml'),
+      'oxide={path="../../rust"}', 'oxide={path=".oxide/rust"}');
+    return;
+  }
+  await copyDirectory(vscode.Uri.joinPath(sdk, 'packages'), vscode.Uri.joinPath(privateDirectory, 'packages'));
+  if (language.id === 'csharp') {
+    await replaceInFile(vscode.Uri.joinPath(project, 'NuGet.config'),
+      'value="../../packages"', 'value=".oxide/packages"');
+  } else {
+    await replaceInFile(vscode.Uri.joinPath(project, 'run.py'),
+      "(project.parents[1] / 'packages')", "(project / '.oxide/packages')");
+  }
+}
+
+export async function createGame(context: vscode.ExtensionContext): Promise<void> {
   const language = await vscode.window.showQuickPick<LanguageDescription>(languageDescriptions, {
     placeHolder: 'Choose the language for your Oxide game', title: 'Oxide: Create New Game'
   });
@@ -46,8 +62,7 @@ export async function createGame(): Promise<void> {
   if (selected === undefined) return;
   const project = vscode.Uri.joinPath(selected[0], name);
   if (await exists(project)) throw new Error(`The destination already exists: ${project.fsPath}`);
-  const sdk = await resolveSdk();
-  if (sdk === undefined) return;
+  const sdk = await resolveSdk(context);
   const starter = vscode.Uri.joinPath(sdk, 'starters', language.starterDirectory);
   if (!(await exists(starter))) {
     throw new Error(`The selected SDK does not contain ${path.join('starters', language.starterDirectory)}.`);
@@ -56,6 +71,7 @@ export async function createGame(): Promise<void> {
     location: vscode.ProgressLocation.Notification, title: `Creating ${name}`, cancellable: false
   }, async (): Promise<void> => {
     await copyDirectory(starter, project);
+    await materializeDependencies(language, sdk, project);
     const metadata = Buffer.from(JSON.stringify({ format: 1, name, language: language.id }, undefined, 2) + '\n');
     await vscode.workspace.fs.writeFile(vscode.Uri.joinPath(project, 'oxide.project.json'), metadata);
   });
