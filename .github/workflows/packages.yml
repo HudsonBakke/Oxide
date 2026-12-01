@@ -1,0 +1,62 @@
+name: Windows packages and isolated consumers
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Select stable MSVC Rust
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup default stable-x86_64-pc-windows-msvc
+      - uses: actions/cache/restore@v4
+        id: notice_tool_cache
+        with:
+          path: target/tools/cargo-about-0.9.3
+          key: cargo-about-0.9.3-windows-x64-v1
+      - name: Build packages and verify isolated consumers
+        id: package_check
+        run: python tests/run_package_checks.py --build
+      - name: 'Packaging failure: ${{ steps.package_check.outputs.detail }}'
+        if: failure() && steps.package_check.outcome == 'failure'
+        run: exit 1
+      - name: Preserve the notice tool
+        if: always() && steps.notice_tool_cache.outputs.cache-hit != 'true' && hashFiles('target/tools/cargo-about-0.9.3/bin/cargo-about.exe') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: target/tools/cargo-about-0.9.3
+          key: cargo-about-0.9.3-windows-x64-v1
+      - name: Retain matched package artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxide-packages-windows-x64-${{ github.sha }}
+          path: target/packages/
+          if-no-files-found: error

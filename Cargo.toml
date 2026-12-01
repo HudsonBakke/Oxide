@@ -6,6 +6,7 @@ license = "MIT"
 description = "A programmatic 3D engine with Rust, C, C# and Python interfaces"
 repository = "https://github.com/HudsonBakke/Oxide"
 readme = "README.md"
+include = ["src/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "licenses/**", "shaders/compiled/*.dxil", "examples/rust/**", "assets/**", "benches/**", "docs/**", "VERSION", "ASSET-NOTICES.md", "ASSET-LICENSES.json"]
 
 [lib]
 crate-type = ["rlib", "cdylib"]

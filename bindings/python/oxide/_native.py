@@ -136,6 +136,10 @@ def _find_library() -> Path:
     # repository root
     root = Path(__file__).resolve().parents[3]
 
+    package = Path(__file__).resolve().parent
+    if not (root / "Cargo.toml").is_file() or root / "bindings/python/oxide" != package:
+        raise RuntimeError("The installed Oxide native runtime is missing. Reinstall oxide-engine.")
+
     candidates = [
         root / "target" / "debug" / "oxide.dll",
         root / "target" / "release" / "oxide.dll",

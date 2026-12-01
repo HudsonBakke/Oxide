@@ -8,6 +8,11 @@ See [licensing and versioning](docs/licensing-versioning.md),
 
 ## Prerequisites
 
+For the packaged engine, see [packages and the Windows SDK](docs/packages.md).
+The SDK includes the native runtime and compiled shaders; C# and Python users
+only need their language installed. The prerequisites below are for building
+Oxide itself from source.
+
 - Rust stable, using the `x86_64-pc-windows-msvc` toolchain.
 - Visual Studio 2022 Build Tools (or Visual Studio) with **Desktop development with C++** and a recent Windows SDK.
 - DirectX Shader Compiler (`dxc.exe`), provided by recent Windows SDKs or the [official DXC releases](https://github.com/microsoft/DirectXShaderCompiler/releases). For a standalone download, keep `dxc.exe`, `dxcompiler.dll`, and `dxil.dll` together in its `bin/x64` directory.

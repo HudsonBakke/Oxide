@@ -49,9 +49,8 @@ DXC is a build prerequisite; it is not bundled by this work. If a future package
 ships a compiler, runtime, font or other new component, include its own terms too.
 
 Windows CI runs generation as part of the full release gate and uploads the bundle
-alongside its validation reports. Packaging (checklist item 12) must carry these
-notices and Oxide's license into SDKs and game distributions automatically; the
-current source-only Python project is not yet a distributable native wheel. This
+alongside its validation reports. Packaging (checklist item 12) carries these
+notices and Oxide's license into SDKs and game distributions automatically; see [packages](packages.md). This
 item does not publish packages or ask game code to manage notices or resources.
 
 `ASSET-LICENSES.json` records the exact Git blob hashes for the author-confirmed

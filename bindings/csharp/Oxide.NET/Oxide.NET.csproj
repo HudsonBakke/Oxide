@@ -12,4 +12,13 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(OxidePackageNativeDirectory)/oxide.dll" Pack="true" PackagePath="runtimes/win-x64/native/" Condition="'$(OxidePackageNativeDirectory)' != ''" />
+    <None Include="$(OxidePackageNoticesDirectory)/**/*" Pack="true" PackagePath="licenses/%(RecursiveDir)" Condition="'$(OxidePackageNoticesDirectory)' != ''" />
+    <None Update="build/Oxide.NET.props;build/Oxide.NET.targets;build/Oxide.Content.targets" Pack="true" PackagePath="buildTransitive/" />
+  </ItemGroup>
+  <Target Name="OxideValidatePackInputs" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(OxidePackageNativeDirectory)' == '' or !Exists('$(OxidePackageNativeDirectory)/oxide.dll')" Text="Use scripts/build-packages.py to pack Oxide with its native runtime." />
+    <Error Condition="!Exists('$(OxidePackageNoticesDirectory)/manifest.json')" Text="Generate the complete Oxide license bundle before packing." />
+  </Target>
 </Project>

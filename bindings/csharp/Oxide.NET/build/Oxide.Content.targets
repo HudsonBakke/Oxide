@@ -2,6 +2,15 @@
   <PropertyGroup>
     <OxideAssetsDirectory Condition="'$(OxideAssetsDirectory)' == ''">$(MSBuildProjectDirectory)/assets</OxideAssetsDirectory>
   </PropertyGroup>
+  <Target Name="OxideCollectNotices">
+    <ItemGroup><_OxideNotices Include="$(OxideNoticeDirectory)/**/*" /></ItemGroup>
+  </Target>
+  <Target Name="OxideCopyNotices" AfterTargets="Build" DependsOnTargets="OxideCollectNotices" Condition="('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(OxideNoticeDirectory)' != ''">
+    <Copy SourceFiles="@(_OxideNotices)" DestinationFiles="@(_OxideNotices->'$(TargetDir)oxide-licenses/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+  <Target Name="OxidePublishNotices" AfterTargets="Publish" DependsOnTargets="OxideCollectNotices" Condition="('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(OxideNoticeDirectory)' != ''">
+    <Copy SourceFiles="@(_OxideNotices)" DestinationFiles="@(_OxideNotices->'$(PublishDir)oxide-licenses/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
   <Target Name="OxideCollectGameContent">
     <PropertyGroup>
       <_OxideSource>$([System.IO.Path]::GetFullPath('$(OxideAssetsDirectory)'))</_OxideSource>

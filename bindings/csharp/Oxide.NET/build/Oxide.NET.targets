@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <PlatformTarget Condition="'$(PlatformTarget)' == '' or '$(PlatformTarget)' == 'AnyCPU'">x64</PlatformTarget>
+    <OxideNativeLibrary>$(MSBuildThisFileDirectory)../runtimes/win-x64/native/oxide.dll</OxideNativeLibrary>
+    <OxideNoticeDirectory>$(MSBuildThisFileDirectory)../licenses</OxideNoticeDirectory>
+  </PropertyGroup>
+  <Target Name="OxideValidatePlatform" BeforeTargets="PrepareForBuild">
+    <Error Condition="('$(RuntimeIdentifier)' != '' and '$(RuntimeIdentifier)' != 'win-x64') or '$(PlatformTarget)' != 'x64'" Text="Oxide currently supports Windows x64 only. Use a win-x64 project." />
+    <Error Condition="!Exists('$(OxideNativeLibrary)')" Text="The Oxide package is missing its native runtime. Restore the package again." />
+  </Target>
+  <Import Project="$(MSBuildThisFileDirectory)Oxide.Content.targets" />
+</Project>

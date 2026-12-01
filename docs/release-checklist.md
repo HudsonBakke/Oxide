@@ -15,11 +15,11 @@ the C ABI (also used by C++), C#, and Python. Tests belong under `tests/`.
 9. [x] Performance/memory pass, allocation budgets, and paired release profiling.
 10. [x] Repeatable Debug/Release validation gate and hardware signoff procedure.
 11. [x] MIT licensing, asset/dependency notices and synchronized versioning.
-12. [ ] Packages.
+12. [x] Matched Rust, NuGet, Python wheel and native SDK artifacts with isolated consumer checks.
 13. [ ] Reference game.
 14. [ ] Documentation and release-candidate validation.
 
-Items 1–11 are implemented; interactive window/focus checks for item 4 are described
+Items 1–12 are implemented; interactive window/focus checks for item 4 are described
 in [the lifecycle guide](application-lifecycle.md). Completing implementation
 items does not replace [manual/hardware release signoff](release-validation.md)
 or the later release-candidate steps. Automated release reports leave hardware

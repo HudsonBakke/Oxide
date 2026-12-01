@@ -1,5 +1,9 @@
 # Tests
 
+Package verification uses `python tests/run_package_checks.py --build`. The package
+workflow runs alongside the engine Debug/Release gate; both are required for release
+signoff. See [packages](../docs/packages.md) for artifact formats and isolated checks.
+
 Every test, fixture, helper, and test runner lives in this directory. Production
 `src/` contains no test modules, test attributes, or test-only implementations.
 Run commands from the repository root on 64-bit Windows.

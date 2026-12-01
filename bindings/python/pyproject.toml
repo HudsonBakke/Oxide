@@ -16,3 +16,6 @@ Repository = "https://github.com/HudsonBakke/Oxide"
 
 [tool.setuptools]
 packages = ["oxide"]
+
+[tool.setuptools.package-data]
+oxide = ["oxide.dll", "licenses/**/*"]

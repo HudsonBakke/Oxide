@@ -94,3 +94,7 @@ Outstanding defects / release decision:
 
 Item 10 implements this repeatable validation gate and signoff procedure. A passing
 automated run alone is not a completed hardware signoff or a declaration of 1.0 readiness.
+
+Package validation is a separate required CI workflow. Run
+`python tests/run_package_checks.py --build` for the installed-consumer and SDK
+checks described in [packages](packages.md), alongside this Debug/Release gate.

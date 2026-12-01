@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <PlatformTarget Condition="'$(PlatformTarget)' == '' or '$(PlatformTarget)' == 'AnyCPU'">x64</PlatformTarget>
+  </PropertyGroup>
+</Project>

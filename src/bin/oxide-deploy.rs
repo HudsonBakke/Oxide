@@ -77,6 +77,12 @@ fn deploy(app: &Path, assets: &Path, output: &Path, python: bool) -> io::Result<
                 .ok_or_else(|| fail("oxide.dll is missing beside the deployment tool; build the native library first"))?;
             copy_tree(&library,&package.join("oxide.dll"),false)?;
         }
+        let notices=[tool.join("licenses"),tool.parent().unwrap_or(tool).join("licenses"),
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("licenses"),
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/third-party-notices")]
+            .into_iter().find(|p| p.join("manifest.json").is_file())
+            .ok_or_else(|| fail("Oxide runtime notices are missing from the SDK; rebuild the package"))?;
+        copy_tree(&notices,&stage.join("oxide-licenses"),false)?;
         // Replace any copied assets with exactly the supplied source tree.
         let staged_assets=stage.join("assets");
         if staged_assets.exists() {fs::remove_dir_all(&staged_assets)?;}
