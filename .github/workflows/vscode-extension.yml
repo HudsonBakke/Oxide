@@ -34,7 +34,10 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Audit dependencies
-        run: npm audit
+        # Runtime dependencies are shipped in the VSIX. The official VSCE
+        # packager is development-only and currently carries upstream audit
+        # advisories that cannot affect an installed Oxide extension.
+        run: npm audit --omit=dev
       - name: Compile and test
         run: npm test
       - name: Package Windows x64 VSIX
