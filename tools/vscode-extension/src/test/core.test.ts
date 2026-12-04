@@ -59,6 +59,14 @@ describe('generated editor projects', (): void => {
     assert.ok(editorFiles('csharp', 'MyGame')[1].contents.includes('MyGame.dll'));
     assert.ok(editorFiles('rust', 'My_Game')[1].contents.includes('my-game.exe'));
   });
+  it('keeps Python preparation behind the generated editor configuration', (): void => {
+    const files = editorFiles('python', 'MyGame');
+    const tasks = files.find((file) => file.path === '.vscode/tasks.json')?.contents ?? '';
+    const settings = files.find((file) => file.path === '.vscode/settings.json')?.contents ?? '';
+    assert.ok(tasks.includes('.oxide/prepare.py'));
+    assert.ok(!tasks.includes('"run.py"'));
+    assert.equal(JSON.parse(settings)['files.exclude']['.oxide'], true);
+  });
 });
 
 describe('toolchain detection', (): void => {

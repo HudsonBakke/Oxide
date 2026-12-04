@@ -18,4 +18,5 @@ extension storage. **Oxide: Refresh Installed SDK** clears that cache. Set
 Generated projects contain language-specific build or environment-preparation
 tasks and an F5 **Run Oxide Game** configuration. Project creation checks the
 selected toolchain first and recommends the corresponding VS Code language and
-debugging extensions.
+debugging extensions. Generated infrastructure lives under the hidden `.oxide`
+directory so the project root stays focused on game code and assets.

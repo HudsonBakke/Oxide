@@ -51,6 +51,13 @@ async function materializeDependencies(
   } else {
     await replaceInFile(vscode.Uri.joinPath(project, 'run.py'),
       "(project.parents[1] / 'packages')", "(project / '.oxide/packages')");
+    await replaceInFile(vscode.Uri.joinPath(project, 'run.py'),
+      'project = Path(__file__).resolve().parent',
+      'project = Path(__file__).resolve().parent.parent');
+    await vscode.workspace.fs.rename(
+      vscode.Uri.joinPath(project, 'run.py'),
+      vscode.Uri.joinPath(privateDirectory, 'prepare.py')
+    );
   }
 }
 

@@ -22,7 +22,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
           version: '2.0.0',
           tasks: [{
             label: 'Oxide: Prepare Python', type: 'process', command: 'python',
-            args: ['run.py', '--install-only'], options: { cwd: '${workspaceFolder}' },
+            args: ['.oxide/prepare.py', '--install-only'], options: { cwd: '${workspaceFolder}' },
             problemMatcher: []
           }]
         })
@@ -40,7 +40,14 @@ export function editorFiles(language: Language, projectName: string): readonly G
           }]
         })
       },
-      { path: '.vscode/extensions.json', contents: json({ recommendations: ['ms-python.python'] }) }
+      { path: '.vscode/extensions.json', contents: json({ recommendations: ['ms-python.python'] }) },
+      {
+        path: '.vscode/settings.json',
+        contents: json({
+          'files.exclude': { '.oxide': true, '.venv': true },
+          'search.exclude': { '.oxide': true, '.venv': true }
+        })
+      }
     ];
   }
 
@@ -69,7 +76,8 @@ export function editorFiles(language: Language, projectName: string): readonly G
           }]
         })
       },
-      { path: '.vscode/extensions.json', contents: json({ recommendations: ['ms-dotnettools.csdevkit'] }) }
+      { path: '.vscode/extensions.json', contents: json({ recommendations: ['ms-dotnettools.csdevkit'] }) },
+      { path: '.vscode/settings.json', contents: json({ 'files.exclude': { '.oxide': true }, 'search.exclude': { '.oxide': true } }) }
     ];
   }
 
@@ -98,6 +106,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
         }]
       })
     },
-    { path: '.vscode/extensions.json', contents: json({ recommendations: ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb'] }) }
+    { path: '.vscode/extensions.json', contents: json({ recommendations: ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb'] }) },
+    { path: '.vscode/settings.json', contents: json({ 'files.exclude': { '.oxide': true }, 'search.exclude': { '.oxide': true } }) }
   ];
 }
