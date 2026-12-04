@@ -1,0 +1,47 @@
+name: VS Code extension
+
+on:
+  push:
+    paths:
+      - 'tools/vscode-extension/**'
+      - '.github/workflows/vscode-extension.yml'
+  pull_request:
+    paths:
+      - 'tools/vscode-extension/**'
+      - '.github/workflows/vscode-extension.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vscode-extension-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: tools/vscode-extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: npm install
+      - name: Audit dependencies
+        run: npm audit
+      - name: Compile and test
+        run: npm test
+      - name: Package Windows x64 VSIX
+        run: npm run package:vsix
+      - name: Upload installable extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxide-vscode-win32-x64-${{ github.sha }}
+          path: tools/vscode-extension/dist/*.vsix
+          if-no-files-found: error

@@ -4,7 +4,15 @@
   "description": "Create and manage Oxide game projects.",
   "version": "0.1.0",
   "publisher": "oxide-engine",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HudsonBakke/Oxide.git",
+    "directory": "tools/vscode-extension"
+  },
+  "homepage": "https://github.com/HudsonBakke/Oxide",
+  "bugs": { "url": "https://github.com/HudsonBakke/Oxide/issues" },
+  "extensionKind": ["ui"],
   "engines": { "vscode": "^1.100.0" },
   "categories": ["Other"],
   "activationEvents": ["onCommand:oxide.createGame", "onCommand:oxide.refreshSdk"],
@@ -36,6 +44,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test out/test/**/*.test.js",
+    "package:vsix": "vsce package --target win32-x64 --out dist/oxide-0.1.0-win32-x64.vsix",
     "vscode:prepublish": "npm run compile"
   },
   "dependencies": {
@@ -45,6 +54,7 @@
     "@types/adm-zip": "^0.5.7",
     "@types/node": "^24.0.0",
     "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.9.0"
   }
 }

@@ -20,3 +20,12 @@ tasks and an F5 **Run Oxide Game** configuration. Project creation checks the
 selected toolchain first and recommends the corresponding VS Code language and
 debugging extensions. Generated infrastructure lives under the hidden `.oxide`
 directory so the project root stays focused on game code and assets.
+
+## Install a development package
+
+Download `oxide-vscode-win32-x64` from a successful **VS Code extension**
+workflow run, extract the artifact, and use **Extensions: Install from VSIX...**
+to install the contained file. End users do not need Node.js, npm, an Oxide
+checkout, or an Extension Development Host.
+
+Maintainers can build the same package locally with `npm run package:vsix`.
