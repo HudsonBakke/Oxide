@@ -9,6 +9,12 @@ export function rustPackageName(projectName: string): string {
   return projectName.replaceAll('_', '-').toLowerCase();
 }
 
+export function recommendedExtensions(language: Language): readonly string[] {
+  if (language === 'python') return ['ms-python.python'];
+  if (language === 'csharp') return ['ms-dotnettools.csdevkit'];
+  return ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb'];
+}
+
 function json(value: unknown): string {
   return `${JSON.stringify(value, undefined, 2)}\n`;
 }
@@ -40,7 +46,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
           }]
         })
       },
-      { path: '.vscode/extensions.json', contents: json({ recommendations: ['ms-python.python'] }) },
+      { path: '.vscode/extensions.json', contents: json({ recommendations: recommendedExtensions(language) }) },
       {
         path: '.vscode/settings.json',
         contents: json({
@@ -76,7 +82,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
           }]
         })
       },
-      { path: '.vscode/extensions.json', contents: json({ recommendations: ['ms-dotnettools.csdevkit'] }) },
+      { path: '.vscode/extensions.json', contents: json({ recommendations: recommendedExtensions(language) }) },
       { path: '.vscode/settings.json', contents: json({ 'files.exclude': { '.oxide': true }, 'search.exclude': { '.oxide': true } }) }
     ];
   }
@@ -106,7 +112,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
         }]
       })
     },
-    { path: '.vscode/extensions.json', contents: json({ recommendations: ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb'] }) },
+    { path: '.vscode/extensions.json', contents: json({ recommendations: recommendedExtensions(language) }) },
     { path: '.vscode/settings.json', contents: json({ 'files.exclude': { '.oxide': true }, 'search.exclude': { '.oxide': true } }) }
   ];
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { languageById, languageDescriptions, validateProjectName } from '../core.js';
 import { expectedArchiveDigest, safeArchivePath, selectSdkAssets } from '../sdk-core.js';
-import { editorFiles, rustPackageName } from '../project-files.js';
+import { editorFiles, recommendedExtensions, rustPackageName } from '../project-files.js';
 import { firstVersion, toolchainRequirement } from '../toolchain.js';
 import * as path from 'node:path';
 
@@ -66,6 +66,9 @@ describe('generated editor projects', (): void => {
     assert.ok(tasks.includes('.oxide/prepare.py'));
     assert.ok(!tasks.includes('"run.py"'));
     assert.equal(JSON.parse(settings)['files.exclude']['.oxide'], true);
+  });
+  it('requires CodeLLDB for Rust F5 support', (): void => {
+    assert.deepEqual(recommendedExtensions('rust'), ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb']);
   });
 });
 

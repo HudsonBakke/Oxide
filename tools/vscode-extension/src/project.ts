@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { LanguageDescription, languageDescriptions, validateProjectName } from './core.js';
-import { editorFiles, rustPackageName } from './project-files.js';
+import { editorFiles, recommendedExtensions, rustPackageName } from './project-files.js';
 import { resolveSdk } from './sdk.js';
 import { ensureToolchain } from './toolchain.js';
 
@@ -75,6 +75,28 @@ async function writeEditorFiles(
   }
 }
 
+async function offerEditorSupport(language: LanguageDescription): Promise<void> {
+  const missing = recommendedExtensions(language.id).filter(
+    (identifier) => vscode.extensions.getExtension(identifier) === undefined
+  );
+  if (missing.length === 0) return;
+  const action = await vscode.window.showInformationMessage(
+    `${language.label} editor support is required for the generated F5 configuration.`,
+    'Install Support',
+    'Not Now'
+  );
+  if (action !== 'Install Support') return;
+  await vscode.window.withProgress({
+    location: vscode.ProgressLocation.Notification,
+    title: `Installing ${language.label} editor support`,
+    cancellable: false
+  }, async (): Promise<void> => {
+    for (const identifier of missing) {
+      await vscode.commands.executeCommand('workbench.extensions.installExtension', identifier);
+    }
+  });
+}
+
 export async function createGame(context: vscode.ExtensionContext): Promise<void> {
   const language = await vscode.window.showQuickPick<LanguageDescription>(languageDescriptions, {
     placeHolder: 'Choose the language for your Oxide game', title: 'Oxide: Create New Game'
@@ -112,6 +134,7 @@ export async function createGame(context: vscode.ExtensionContext): Promise<void
       throw error;
     }
   });
+  await offerEditorSupport(language);
   const action = await vscode.window.showInformationMessage(`Created ${name}.`, 'Open Project');
   if (action === 'Open Project') await vscode.commands.executeCommand('vscode.openFolder', project, true);
 }
