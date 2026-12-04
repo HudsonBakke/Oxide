@@ -52,6 +52,7 @@ describe('generated editor projects', (): void => {
       assert.ok(launch?.contents.includes('Run Oxide Game'));
       assert.ok(files.some((file) => file.path === '.vscode/tasks.json'));
       assert.ok(files.some((file) => file.path === '.vscode/extensions.json'));
+      for (const file of files) assert.doesNotThrow(() => JSON.parse(file.contents));
     }
   });
   it('generates project-specific managed and native outputs', (): void => {

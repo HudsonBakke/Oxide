@@ -94,7 +94,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
           name: 'Run Oxide Game', type: 'lldb', request: 'launch',
           preLaunchTask: 'Oxide: Build',
           program: `\${workspaceFolder}/target/x86_64-pc-windows-msvc/debug/${executable}.exe`,
-          cwd: '${workspaceFolder'}
+          cwd: '${workspaceFolder}'
         }]
       })
     },
