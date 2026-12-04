@@ -1,7 +1,9 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { LanguageDescription, languageDescriptions, validateProjectName } from './core.js';
+import { editorFiles, rustPackageName } from './project-files.js';
 import { resolveSdk } from './sdk.js';
+import { ensureToolchain } from './toolchain.js';
 
 async function exists(uri: vscode.Uri): Promise<boolean> {
   try { await vscode.workspace.fs.stat(uri); return true; } catch { return false; }
@@ -26,22 +28,43 @@ async function replaceInFile(file: vscode.Uri, search: string, replacement: stri
 async function materializeDependencies(
   language: LanguageDescription,
   sdk: vscode.Uri,
-  project: vscode.Uri
+  project: vscode.Uri,
+  projectName: string
 ): Promise<void> {
   const privateDirectory = vscode.Uri.joinPath(project, '.oxide');
   if (language.id === 'rust') {
     await copyDirectory(vscode.Uri.joinPath(sdk, 'rust'), vscode.Uri.joinPath(privateDirectory, 'rust'));
     await replaceInFile(vscode.Uri.joinPath(project, 'Cargo.toml'),
       'oxide={path="../../rust"}', 'oxide={path=".oxide/rust"}');
+    await replaceInFile(vscode.Uri.joinPath(project, 'Cargo.toml'),
+      'name="my-oxide-game"', `name="${rustPackageName(projectName)}"`);
     return;
   }
   await copyDirectory(vscode.Uri.joinPath(sdk, 'packages'), vscode.Uri.joinPath(privateDirectory, 'packages'));
   if (language.id === 'csharp') {
     await replaceInFile(vscode.Uri.joinPath(project, 'NuGet.config'),
       'value="../../packages"', 'value=".oxide/packages"');
+    await vscode.workspace.fs.rename(
+      vscode.Uri.joinPath(project, 'Game.csproj'),
+      vscode.Uri.joinPath(project, `${projectName}.csproj`)
+    );
   } else {
     await replaceInFile(vscode.Uri.joinPath(project, 'run.py'),
       "(project.parents[1] / 'packages')", "(project / '.oxide/packages')");
+  }
+}
+
+async function writeEditorFiles(
+  project: vscode.Uri,
+  language: LanguageDescription,
+  projectName: string
+): Promise<void> {
+  await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(project, '.vscode'));
+  for (const file of editorFiles(language.id, projectName)) {
+    await vscode.workspace.fs.writeFile(
+      vscode.Uri.joinPath(project, ...file.path.split('/')),
+      Buffer.from(file.contents, 'utf8')
+    );
   }
 }
 
@@ -62,6 +85,7 @@ export async function createGame(context: vscode.ExtensionContext): Promise<void
   if (selected === undefined) return;
   const project = vscode.Uri.joinPath(selected[0], name);
   if (await exists(project)) throw new Error(`The destination already exists: ${project.fsPath}`);
+  await ensureToolchain(language.id);
   const sdk = await resolveSdk(context);
   const starter = vscode.Uri.joinPath(sdk, 'starters', language.starterDirectory);
   if (!(await exists(starter))) {
@@ -70,10 +94,16 @@ export async function createGame(context: vscode.ExtensionContext): Promise<void
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification, title: `Creating ${name}`, cancellable: false
   }, async (): Promise<void> => {
-    await copyDirectory(starter, project);
-    await materializeDependencies(language, sdk, project);
-    const metadata = Buffer.from(JSON.stringify({ format: 1, name, language: language.id }, undefined, 2) + '\n');
-    await vscode.workspace.fs.writeFile(vscode.Uri.joinPath(project, 'oxide.project.json'), metadata);
+    try {
+      await copyDirectory(starter, project);
+      await materializeDependencies(language, sdk, project, name);
+      await writeEditorFiles(project, language, name);
+      const metadata = Buffer.from(JSON.stringify({ format: 1, name, language: language.id }, undefined, 2) + '\n');
+      await vscode.workspace.fs.writeFile(vscode.Uri.joinPath(project, 'oxide.project.json'), metadata);
+    } catch (error) {
+      await vscode.workspace.fs.delete(project, { recursive: true, useTrash: false });
+      throw error;
+    }
   });
   const action = await vscode.window.showInformationMessage(`Created ${name}.`, 'Open Project');
   if (action === 'Open Project') await vscode.commands.executeCommand('vscode.openFolder', project, true);

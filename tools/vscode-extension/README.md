@@ -15,5 +15,7 @@ SDK archive against `manifest.json`, and caches the extracted SDK in VS Code's
 extension storage. **Oxide: Refresh Installed SDK** clears that cache. Set
 `oxide.sdkPath` only to override acquisition with an extracted development SDK.
 
-Dependency restoration, toolchain diagnostics, and generated debug
-configurations are the next increment.
+Generated projects contain language-specific build or environment-preparation
+tasks and an F5 **Run Oxide Game** configuration. Project creation checks the
+selected toolchain first and recommends the corresponding VS Code language and
+debugging extensions.

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { languageById, languageDescriptions, validateProjectName } from '../core.js';
 import { expectedArchiveDigest, safeArchivePath, selectSdkAssets } from '../sdk-core.js';
+import { editorFiles, rustPackageName } from '../project-files.js';
+import { firstVersion, toolchainRequirement } from '../toolchain.js';
 import * as path from 'node:path';
 
 describe('project inputs', (): void => {
@@ -36,5 +38,36 @@ describe('SDK packages', (): void => {
     assert.equal(safeArchivePath(root, 'sdk/file.txt'), path.join(root, 'sdk/file.txt'));
     assert.throws(() => safeArchivePath(root, '../outside.txt'));
     assert.throws(() => safeArchivePath(root, 'C:/outside.txt'));
+  });
+});
+
+describe('generated editor projects', (): void => {
+  it('normalizes Rust package names', (): void => {
+    assert.equal(rustPackageName('My_Oxide_Game'), 'my-oxide-game');
+  });
+  it('generates an F5 configuration for every language', (): void => {
+    for (const language of ['python', 'csharp', 'rust'] as const) {
+      const files = editorFiles(language, 'MyGame');
+      const launch = files.find((file) => file.path === '.vscode/launch.json');
+      assert.ok(launch?.contents.includes('Run Oxide Game'));
+      assert.ok(files.some((file) => file.path === '.vscode/tasks.json'));
+      assert.ok(files.some((file) => file.path === '.vscode/extensions.json'));
+    }
+  });
+  it('generates project-specific managed and native outputs', (): void => {
+    assert.ok(editorFiles('csharp', 'MyGame')[1].contents.includes('MyGame.dll'));
+    assert.ok(editorFiles('rust', 'My_Game')[1].contents.includes('my-game.exe'));
+  });
+});
+
+describe('toolchain detection', (): void => {
+  it('parses common version output', (): void => {
+    assert.deepEqual(firstVersion('Python 3.11.9 64'), [3, 11, 9]);
+    assert.deepEqual(firstVersion('10.0.100'), [10, 0, 100]);
+  });
+  it('selects the language-native command', (): void => {
+    assert.equal(toolchainRequirement('python').command, 'python');
+    assert.equal(toolchainRequirement('csharp').command, 'dotnet');
+    assert.equal(toolchainRequirement('rust').command, 'cargo');
   });
 });
