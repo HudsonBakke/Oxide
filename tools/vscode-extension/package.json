@@ -44,7 +44,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test out/test/**/*.test.js",
-    "package:vsix": "vsce package --target win32-x64 --out dist/oxide-0.1.0-win32-x64.vsix",
+    "package:vsix": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && vsce package --target win32-x64 --out dist/oxide-0.1.0-win32-x64.vsix",
     "vscode:prepublish": "npm run compile"
   },
   "dependencies": {
@@ -54,7 +54,7 @@
     "@types/adm-zip": "^0.5.7",
     "@types/node": "^24.0.0",
     "@types/vscode": "^1.100.0",
-    "@vscode/vsce": "^4.1.1",
+    "@vscode/vsce": "3.9.1",
     "typescript": "^5.9.0"
   }
 }
