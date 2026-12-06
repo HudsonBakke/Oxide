@@ -1,5 +1,5 @@
 {
-  "name": "oxide",
+  "name": "oxide-game-engine",
   "displayName": "Oxide Game Engine",
   "description": "Create ready-to-run Oxide game projects for C#, Python and Rust.",
   "version": "0.1.0",
