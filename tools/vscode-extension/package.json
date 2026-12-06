@@ -1,7 +1,7 @@
 {
   "name": "oxide",
-  "displayName": "Oxide",
-  "description": "Create and manage Oxide game projects.",
+  "displayName": "Oxide Game Engine",
+  "description": "Create ready-to-run Oxide game projects for C#, Python and Rust.",
   "version": "0.1.0",
   "publisher": "oxide-engine",
   "license": "SEE LICENSE IN LICENSE",
@@ -12,6 +12,12 @@
   },
   "homepage": "https://github.com/HudsonBakke/Oxide",
   "bugs": { "url": "https://github.com/HudsonBakke/Oxide/issues" },
+  "icon": "images/oxide-icon.png",
+  "galleryBanner": {
+    "color": "#101419",
+    "theme": "dark"
+  },
+  "keywords": ["oxide", "game engine", "game development", "csharp", "python", "rust"],
   "extensionKind": ["ui"],
   "engines": { "vscode": "^1.100.0" },
   "categories": ["Other"],

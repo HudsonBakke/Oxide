@@ -1,7 +1,28 @@
 # Oxide for Visual Studio Code
 
-This extension provides the Oxide project-creation experience. The first
-development increment adds **Oxide: Create New Game** for C#, Python and Rust.
+Create ready-to-run Oxide game projects for C#, Python and Rust directly from
+Visual Studio Code.
+
+## Create a game
+
+1. Open the Command Palette with **Ctrl+Shift+P**.
+2. Run **Oxide: Create New Game**.
+3. Choose C#, Python or Rust, then name your game and select its location.
+4. Open the generated project and press **F5** to build and run it.
+
+Oxide downloads and verifies the matching Windows x64 SDK automatically. The
+generated project includes its starter game, language-specific project files,
+recommended editor extensions, and an F5 **Run Oxide Game** configuration.
+
+You need the normal toolchain for your selected language: the .NET SDK for C#,
+Python for Python projects, or Rust and Cargo for Rust projects. Oxide prompts
+you to install any required VS Code language or debugging extensions.
+
+## SDK management
+
+Run **Oxide: Refresh Installed SDK** to clear the cached SDK and download it
+again the next time you create a project. The `oxide.sdkPath` setting is an
+optional development override for using an already extracted SDK.
 
 ## Development
 
@@ -10,18 +31,7 @@ development increment adds **Oxide: Create New Game** for C#, Python and Rust.
 3. Press **F5** and choose **Run Oxide Extension**.
 4. In the Extension Development Host, run **Oxide: Create New Game**.
 
-The extension downloads `oxide.sdkRelease` from GitHub Releases, verifies the
-SDK archive against `manifest.json`, and caches the extracted SDK in VS Code's
-extension storage. **Oxide: Refresh Installed SDK** clears that cache. Set
-`oxide.sdkPath` only to override acquisition with an extracted development SDK.
-
-Generated projects contain language-specific build or environment-preparation
-tasks and an F5 **Run Oxide Game** configuration. Project creation checks the
-selected toolchain first and recommends the corresponding VS Code language and
-debugging extensions. Generated infrastructure lives under the hidden `.oxide`
-directory so the project root stays focused on game code and assets.
-
-## Install a development package
+## Install a development build
 
 Download `oxide-vscode-win32-x64` from a successful **VS Code extension**
 workflow run, extract the artifact, and use **Extensions: Install from VSIX...**
