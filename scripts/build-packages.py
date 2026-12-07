@@ -94,16 +94,15 @@ def starters(sdk, version):
     directory = sdk / 'starters'
     for name in ['rust/src', 'rust/.cargo', 'csharp', 'python', 'c']:
         (directory / name).mkdir(parents=True)
-    shutil.copyfile(ROOT / 'examples/rust/hello_window.rs', directory / 'rust/src/main.rs')
+    for name in ['game.rs', 'main.rs']:
+        shutil.copyfile(ROOT / 'packaging/starters/rust' / name, directory / 'rust/src' / name)
     (directory / 'rust/Cargo.toml').write_text(
         '[package]\nname="my-oxide-game"\nversion="0.1.0"\nedition="2024"\n'
         '[dependencies]\noxide={path="../../rust"}\n', encoding='utf-8')
     (directory / 'rust/.cargo/config.toml').write_text(
         f'[build]\ntarget="{TARGET}"\n[target.{TARGET}]\nrustflags=["-C","target-feature=+crt-static"]\n', encoding='utf-8')
-    shutil.copyfile(ROOT / 'examples/csharp/HelloWindow/Program.cs', directory / 'csharp/Program.cs')
-    # The current hello-window example loads this sample content.
-    for language in ['csharp', 'python']:
-        shutil.copytree(ROOT / 'assets', directory / language / 'assets')
+    for name in ['MyGame.cs', 'Program.cs']:
+        shutil.copyfile(ROOT / 'packaging/starters/csharp' / name, directory / 'csharp' / name)
     (directory / 'csharp/Game.csproj').write_text(
         '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
         '<TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings>'
@@ -114,8 +113,8 @@ def starters(sdk, version):
         '<packageSources><clear/><add key="OxideSDK" value="../../packages" />'
         '<add key="nuget.org" value="https://api.nuget.org/v3/index.json" />'
         '</packageSources></configuration>', encoding='utf-8')
-    shutil.copyfile(ROOT / 'examples/python/hello_window.py', directory / 'python/main.py')
-    shutil.copyfile(ROOT / 'packaging/starters/python/run.py', directory / 'python/run.py')
+    for name in ['my_game.py', 'main.py', 'run.py']:
+        shutil.copyfile(ROOT / 'packaging/starters/python' / name, directory / 'python' / name)
     shutil.copyfile(ROOT / 'examples/c/hello_window.c', directory / 'c/main.c')
     (directory / 'c/CMakeLists.txt').write_text(
         'cmake_minimum_required(VERSION 3.20)\nproject(MyGame C)\n'

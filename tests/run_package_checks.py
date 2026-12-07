@@ -69,6 +69,21 @@ def main():
         with zipfile.ZipFile(sdk_archive) as archive:
             archive.extractall(scratch / 'sdk')
         sdk = scratch / 'sdk' / sdk_archive.stem
+        starters = sdk / 'starters'
+        expected_starters = [
+            starters / 'csharp/MyGame.cs',
+            starters / 'csharp/Program.cs',
+            starters / 'python/my_game.py',
+            starters / 'python/main.py',
+            starters / 'python/run.py',
+            starters / 'rust/src/game.rs',
+            starters / 'rust/src/main.rs',
+        ]
+        assert all(path.is_file() for path in expected_starters), 'SDK starter files are incomplete'
+        assert not (starters / 'csharp/assets').exists(), 'C# starter must be asset-free'
+        assert not (starters / 'python/assets').exists(), 'Python starter must be asset-free'
+        run([sys.executable, '-m', 'py_compile',
+             starters / 'python/my_game.py', starters / 'python/main.py'])
         with zipfile.ZipFile(next(packages.glob('*.nupkg'))) as archive:
             required = {'buildTransitive/Oxide.NET.props', 'buildTransitive/Oxide.NET.targets',
                         'buildTransitive/Oxide.Content.targets', 'runtimes/win-x64/native/oxide.dll'}

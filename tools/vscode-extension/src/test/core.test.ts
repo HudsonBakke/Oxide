@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { languageById, languageDescriptions, validateProjectName } from '../core.js';
 import { expectedArchiveDigest, safeArchivePath, selectSdkAssets } from '../sdk-core.js';
-import { editorFiles, recommendedExtensions, rustPackageName } from '../project-files.js';
+import { editorFiles, pythonModuleName, recommendedExtensions, rustPackageName } from '../project-files.js';
 import { firstVersion, toolchainRequirement } from '../toolchain.js';
 import * as path from 'node:path';
 
@@ -45,6 +45,10 @@ describe('generated editor projects', (): void => {
   it('normalizes Rust package names', (): void => {
     assert.equal(rustPackageName('My_Oxide_Game'), 'my-oxide-game');
   });
+  it('normalizes Python module names', (): void => {
+    assert.equal(pythonModuleName('MyOxideGame'), 'my_oxide_game');
+    assert.equal(pythonModuleName('My_Oxide_Game'), 'my_oxide_game');
+  });
   it('generates an F5 configuration for every language', (): void => {
     for (const language of ['python', 'csharp', 'rust'] as const) {
       const files = editorFiles(language, 'MyGame');
@@ -65,6 +69,7 @@ describe('generated editor projects', (): void => {
     const settings = files.find((file) => file.path === '.vscode/settings.json')?.contents ?? '';
     assert.ok(tasks.includes('.oxide/prepare.py'));
     assert.ok(!tasks.includes('"run.py"'));
+    assert.ok(editorFiles('python', 'MyGame')[1].contents.includes('/run.py'));
     assert.equal(JSON.parse(settings)['files.exclude']['.oxide'], true);
   });
   it('requires CodeLLDB for Rust F5 support', (): void => {

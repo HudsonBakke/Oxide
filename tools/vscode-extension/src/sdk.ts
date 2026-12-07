@@ -10,6 +10,7 @@ import * as vscode from 'vscode';
 import { PackageManifest, Release, expectedArchiveDigest, safeArchivePath, selectSdkAssets } from './sdk-core.js';
 
 const repository = 'HudsonBakke/Oxide';
+const sdkCacheRevision = 2;
 
 function requestUrl(url: string, redirects = 0): Promise<IncomingMessage> {
   if (redirects > 5) return Promise.reject(new Error('Too many redirects while downloading the Oxide SDK.'));
@@ -78,7 +79,12 @@ async function findSdkRoot(directory: string): Promise<string> {
 }
 
 async function installSdk(context: vscode.ExtensionContext, releaseTag: string): Promise<string> {
-  const finalDirectory = path.join(context.globalStorageUri.fsPath, 'sdks', releaseTag);
+  const finalDirectory = path.join(
+    context.globalStorageUri.fsPath,
+    'sdks',
+    `v${sdkCacheRevision}`,
+    releaseTag
+  );
   try {
     const installed = JSON.parse(await fs.readFile(path.join(finalDirectory, 'installed.json'), 'utf8')) as { root: string };
     await fs.access(path.join(installed.root, 'starters'));

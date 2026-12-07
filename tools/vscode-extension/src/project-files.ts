@@ -9,6 +9,13 @@ export function rustPackageName(projectName: string): string {
   return projectName.replaceAll('_', '-').toLowerCase();
 }
 
+export function pythonModuleName(projectName: string): string {
+  return projectName
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')
+    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+    .toLowerCase();
+}
+
 export function recommendedExtensions(language: Language): readonly string[] {
   if (language === 'python') return ['ms-python.python'];
   if (language === 'csharp') return ['ms-dotnettools.csdevkit'];
@@ -40,7 +47,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
           configurations: [{
             name: 'Run Oxide Game', type: 'debugpy', request: 'launch',
             python: '${workspaceFolder}/.venv/Scripts/python.exe',
-            program: '${workspaceFolder}/main.py', cwd: '${workspaceFolder}',
+            program: '${workspaceFolder}/run.py', cwd: '${workspaceFolder}',
             console: 'integratedTerminal', justMyCode: true,
             preLaunchTask: 'Oxide: Prepare Python'
           }]

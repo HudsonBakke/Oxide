@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { LanguageDescription, languageDescriptions, validateProjectName } from './core.js';
-import { editorFiles, recommendedExtensions, rustPackageName } from './project-files.js';
+import { editorFiles, pythonModuleName, recommendedExtensions, rustPackageName } from './project-files.js';
 import { resolveSdk } from './sdk.js';
 import { ensureToolchain } from './toolchain.js';
 
@@ -22,7 +22,7 @@ async function copyDirectory(source: vscode.Uri, destination: vscode.Uri): Promi
 async function replaceInFile(file: vscode.Uri, search: string, replacement: string): Promise<void> {
   const original = Buffer.from(await vscode.workspace.fs.readFile(file)).toString('utf8');
   if (!original.includes(search)) throw new Error(`The SDK starter has an unexpected format: ${file.fsPath}`);
-  await vscode.workspace.fs.writeFile(file, Buffer.from(original.replace(search, replacement), 'utf8'));
+  await vscode.workspace.fs.writeFile(file, Buffer.from(original.replaceAll(search, replacement), 'utf8'));
 }
 
 async function materializeDependencies(
@@ -38,6 +38,8 @@ async function materializeDependencies(
       'oxide={path="../../rust"}', 'oxide={path=".oxide/rust"}');
     await replaceInFile(vscode.Uri.joinPath(project, 'Cargo.toml'),
       'name="my-oxide-game"', `name="${rustPackageName(projectName)}"`);
+    await replaceInFile(vscode.Uri.joinPath(project, 'src/game.rs'), 'MyGame', projectName);
+    await replaceInFile(vscode.Uri.joinPath(project, 'src/main.rs'), 'MyGame', projectName);
     return;
   }
   await copyDirectory(vscode.Uri.joinPath(sdk, 'packages'), vscode.Uri.joinPath(privateDirectory, 'packages'));
@@ -48,6 +50,12 @@ async function materializeDependencies(
       vscode.Uri.joinPath(project, 'Game.csproj'),
       vscode.Uri.joinPath(project, `${projectName}.csproj`)
     );
+    await replaceInFile(vscode.Uri.joinPath(project, 'MyGame.cs'), 'MyGame', projectName);
+    await replaceInFile(vscode.Uri.joinPath(project, 'Program.cs'), 'MyGame', projectName);
+    await vscode.workspace.fs.rename(
+      vscode.Uri.joinPath(project, 'MyGame.cs'),
+      vscode.Uri.joinPath(project, `${projectName}.cs`)
+    );
   } else {
     await replaceInFile(vscode.Uri.joinPath(project, 'run.py'),
       "(project.parents[1] / 'packages')", "(project / '.oxide/packages')");
@@ -57,6 +65,18 @@ async function materializeDependencies(
     await vscode.workspace.fs.rename(
       vscode.Uri.joinPath(project, 'run.py'),
       vscode.Uri.joinPath(privateDirectory, 'prepare.py')
+    );
+    const moduleName = pythonModuleName(projectName);
+    await replaceInFile(vscode.Uri.joinPath(project, 'my_game.py'), 'MyGame', projectName);
+    await replaceInFile(vscode.Uri.joinPath(project, 'main.py'), 'MyGame', projectName);
+    await replaceInFile(vscode.Uri.joinPath(project, 'main.py'), 'my_game', moduleName);
+    await vscode.workspace.fs.rename(
+      vscode.Uri.joinPath(project, 'my_game.py'),
+      vscode.Uri.joinPath(project, `${moduleName}.py`)
+    );
+    await vscode.workspace.fs.rename(
+      vscode.Uri.joinPath(project, 'main.py'),
+      vscode.Uri.joinPath(project, 'run.py')
     );
   }
 }
