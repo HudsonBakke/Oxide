@@ -42,14 +42,28 @@ async function materializeDependencies(
     await replaceInFile(vscode.Uri.joinPath(project, 'src/main.rs'), 'MyGame', projectName);
     return;
   }
-  if (language.id === 'c') {
+  if (language.id === 'c' || language.id === 'cpp') {
     const sdkDirectory = vscode.Uri.joinPath(privateDirectory, 'sdk');
     for (const directory of ['bin', 'lib', 'include', 'cmake', 'licenses']) {
       await copyDirectory(vscode.Uri.joinPath(sdk, directory), vscode.Uri.joinPath(sdkDirectory, directory));
     }
     await replaceInFile(vscode.Uri.joinPath(project, 'CMakeLists.txt'), '../../cmake', '.oxide/sdk/cmake');
     await replaceInFile(vscode.Uri.joinPath(project, 'CMakeLists.txt'), 'MyGame', projectName);
-    await replaceInFile(vscode.Uri.joinPath(project, 'main.c'), 'MyGame', projectName);
+    if (language.id === 'c') {
+      await replaceInFile(vscode.Uri.joinPath(project, 'main.c'), 'MyGame', projectName);
+    } else {
+      await replaceInFile(vscode.Uri.joinPath(project, 'MyGame.hpp'), 'MyGame', projectName);
+      await replaceInFile(vscode.Uri.joinPath(project, 'MyGame.cpp'), 'MyGame', projectName);
+      await replaceInFile(vscode.Uri.joinPath(project, 'main.cpp'), 'MyGame', projectName);
+      await vscode.workspace.fs.rename(
+        vscode.Uri.joinPath(project, 'MyGame.hpp'),
+        vscode.Uri.joinPath(project, `${projectName}.hpp`)
+      );
+      await vscode.workspace.fs.rename(
+        vscode.Uri.joinPath(project, 'MyGame.cpp'),
+        vscode.Uri.joinPath(project, `${projectName}.cpp`)
+      );
+    }
     return;
   }
   await copyDirectory(vscode.Uri.joinPath(sdk, 'packages'), vscode.Uri.joinPath(privateDirectory, 'packages'));

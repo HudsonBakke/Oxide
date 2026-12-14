@@ -72,6 +72,9 @@ def main():
         starters = sdk / 'starters'
         expected_starters = [
             starters / 'c/main.c',
+            starters / 'cpp/MyGame.hpp',
+            starters / 'cpp/MyGame.cpp',
+            starters / 'cpp/main.cpp',
             starters / 'csharp/MyGame.cs',
             starters / 'csharp/Program.cs',
             starters / 'python/my_game.py',
@@ -82,6 +85,7 @@ def main():
         ]
         assert all(path.is_file() for path in expected_starters), 'SDK starter files are incomplete'
         assert not (starters / 'c/assets').exists(), 'C starter must be asset-free'
+        assert not (starters / 'cpp/assets').exists(), 'C++ starter must be asset-free'
         assert not (starters / 'csharp/assets').exists(), 'C# starter must be asset-free'
         assert not (starters / 'python/assets').exists(), 'Python starter must be asset-free'
         run([sys.executable, '-m', 'py_compile',
@@ -227,6 +231,9 @@ fn main() {
         c_starter_build = scratch / 'c-starter-build'
         run(['cmake', '-S', starters / 'c', '-B', c_starter_build], env=environment)
         run(['cmake', '--build', c_starter_build, '--config', 'Release'], env=environment)
+        cpp_starter_build = scratch / 'cpp-starter-build'
+        run(['cmake', '-S', starters / 'cpp', '-B', cpp_starter_build], env=environment)
+        run(['cmake', '--build', cpp_starter_build, '--config', 'Release'], env=environment)
         run([dotnet, 'build', sdk / 'starters/csharp/Game.csproj', '--configuration', 'Release', '-p:NuGetAudit=false'], env=environment)
         run(['cargo', 'build', '--release'], cwd=sdk / 'starters/rust', env=environment)
     print('Packaged consumer and relocation checks passed', flush=True)

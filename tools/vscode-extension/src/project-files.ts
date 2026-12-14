@@ -19,7 +19,7 @@ export function pythonModuleName(projectName: string): string {
 export function recommendedExtensions(language: Language): readonly string[] {
   if (language === 'python') return ['ms-python.python'];
   if (language === 'csharp') return ['ms-dotnettools.csdevkit'];
-  if (language === 'c') return ['ms-vscode.cpptools'];
+  if (language === 'c' || language === 'cpp') return ['ms-vscode.cpptools'];
   return ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb'];
 }
 
@@ -95,7 +95,7 @@ export function editorFiles(language: Language, projectName: string): readonly G
     ];
   }
 
-  if (language === 'c') {
+  if (language === 'c' || language === 'cpp') {
     return [
       {
         path: '.vscode/tasks.json',

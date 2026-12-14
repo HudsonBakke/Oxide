@@ -92,7 +92,7 @@ def source_tree(root, destination, notices):
 
 def starters(sdk, version):
     directory = sdk / 'starters'
-    for name in ['rust/src', 'rust/.cargo', 'csharp', 'python', 'c']:
+    for name in ['rust/src', 'rust/.cargo', 'csharp', 'python', 'c', 'cpp']:
         (directory / name).mkdir(parents=True)
     for name in ['game.rs', 'main.rs']:
         shutil.copyfile(ROOT / 'packaging/starters/rust' / name, directory / 'rust/src' / name)
@@ -120,6 +120,13 @@ def starters(sdk, version):
         'cmake_minimum_required(VERSION 3.20)\nproject(MyGame C)\n'
         'find_package(Oxide CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../cmake" NO_DEFAULT_PATH)\n'
         'oxide_add_game(MyGame main.c)\n', encoding='utf-8')
+
+    for name in ['MyGame.hpp', 'MyGame.cpp', 'main.cpp']:
+        shutil.copyfile(ROOT / 'packaging/starters/cpp' / name, directory / 'cpp' / name)
+    (directory / 'cpp/CMakeLists.txt').write_text(
+        'cmake_minimum_required(VERSION 3.20)\nproject(MyGame CXX)\n'
+        'find_package(Oxide CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../cmake" NO_DEFAULT_PATH)\n'
+        'oxide_add_game(MyGame main.cpp MyGame.cpp)\n', encoding='utf-8')
 
 
 def main():
@@ -175,6 +182,7 @@ def main():
             shutil.copyfile(native / name, sdk / 'bin' / name)
         shutil.copyfile(native / 'oxide.dll.lib', sdk / 'lib/oxide.dll.lib')
         shutil.copyfile(ROOT / 'include/oxide.h', sdk / 'include/oxide.h')
+        shutil.copyfile(ROOT / 'include/oxide.hpp', sdk / 'include/oxide.hpp')
         shutil.copytree(notices, sdk / 'licenses')
         shutil.copytree(python / 'oxide', sdk / 'bin/oxide')
         shutil.copyfile(ROOT / 'packaging/cmake/OxideConfig.cmake', sdk / 'cmake/OxideConfig.cmake')
@@ -191,7 +199,8 @@ def main():
             '* Rust: open starters/rust and run `cargo run`.\n'
             '* C#: open starters/csharp and run `dotnet run`.\n'
             '* Python: open starters/python and run `python run.py`; first run prepares its environment automatically.\n'
-            '* C/C++: configure starters/c with CMake, then build and run MyGame.\n\n'
+            '* C: configure starters/c with CMake, then build and run MyGame.\n'
+            '* C++: configure starters/cpp with CMake, then build and run MyGame.\n\n'
             'Only the chosen language/toolchain must be installed. No DXC, DLL copying or resource cleanup in game code.\n'
             'For deployment use bin/oxide-deploy, or standard dotnet publish for C#.\n', encoding='utf-8')
         shutil.make_archive(str(output / sdk.name), 'zip', root_dir=stage, base_dir=sdk.name)
