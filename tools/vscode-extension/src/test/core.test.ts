@@ -8,7 +8,7 @@ import * as path from 'node:path';
 
 describe('project inputs', (): void => {
   it('supports the initial languages', (): void => {
-    assert.deepEqual(languageDescriptions.map((item) => item.label), ['C#', 'Python', 'Rust']);
+    assert.deepEqual(languageDescriptions.map((item) => item.label), ['C#', 'C', 'Python', 'Rust']);
   });
   it('looks up language metadata', (): void => {
     assert.equal(languageById('python')?.starterDirectory, 'python');
@@ -50,7 +50,7 @@ describe('generated editor projects', (): void => {
     assert.equal(pythonModuleName('My_Oxide_Game'), 'my_oxide_game');
   });
   it('generates an F5 configuration for every language', (): void => {
-    for (const language of ['python', 'csharp', 'rust'] as const) {
+    for (const language of ['python', 'csharp', 'c', 'rust'] as const) {
       const files = editorFiles(language, 'MyGame');
       const launch = files.find((file) => file.path === '.vscode/launch.json');
       assert.ok(launch?.contents.includes('Run Oxide Game'));
@@ -61,6 +61,7 @@ describe('generated editor projects', (): void => {
   });
   it('generates project-specific managed and native outputs', (): void => {
     assert.ok(editorFiles('csharp', 'MyGame')[1].contents.includes('MyGame.dll'));
+    assert.ok(editorFiles('c', 'MyGame')[1].contents.includes('MyGame.exe'));
     assert.ok(editorFiles('rust', 'My_Game')[1].contents.includes('my-game.exe'));
   });
   it('keeps Python preparation behind the generated editor configuration', (): void => {
@@ -75,6 +76,9 @@ describe('generated editor projects', (): void => {
   it('requires CodeLLDB for Rust F5 support', (): void => {
     assert.deepEqual(recommendedExtensions('rust'), ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb']);
   });
+  it('requires the Microsoft C debugger for C F5 support', (): void => {
+    assert.deepEqual(recommendedExtensions('c'), ['ms-vscode.cpptools']);
+  });
 });
 
 describe('toolchain detection', (): void => {
@@ -85,6 +89,7 @@ describe('toolchain detection', (): void => {
   it('selects the language-native command', (): void => {
     assert.equal(toolchainRequirement('python').command, 'python');
     assert.equal(toolchainRequirement('csharp').command, 'dotnet');
+    assert.equal(toolchainRequirement('c').command, 'cmake');
     assert.equal(toolchainRequirement('rust').command, 'cargo');
   });
 });

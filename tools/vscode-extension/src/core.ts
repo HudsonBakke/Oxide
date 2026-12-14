@@ -1,4 +1,4 @@
-export const languages = ['csharp', 'python', 'rust'] as const;
+export const languages = ['csharp', 'c', 'python', 'rust'] as const;
 
 export type Language = typeof languages[number];
 
@@ -10,6 +10,7 @@ export interface LanguageDescription {
 
 export const languageDescriptions: readonly LanguageDescription[] = [
   { id: 'csharp', label: 'C#', starterDirectory: 'csharp' },
+  { id: 'c', label: 'C', starterDirectory: 'c' },
   { id: 'python', label: 'Python', starterDirectory: 'python' },
   { id: 'rust', label: 'Rust', starterDirectory: 'rust' }
 ];

@@ -1,8 +1,8 @@
 {
   "name": "oxide-game-engine",
   "displayName": "Oxide Game Engine",
-  "description": "Create ready-to-run Oxide game projects for C#, Python and Rust.",
-  "version": "0.1.1",
+  "description": "Create ready-to-run Oxide game projects for C, C#, Python and Rust.",
+  "version": "0.1.2",
   "publisher": "oxide-engine",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
@@ -17,7 +17,7 @@
     "color": "#101419",
     "theme": "dark"
   },
-  "keywords": ["oxide", "game engine", "game development", "csharp", "python", "rust"],
+  "keywords": ["oxide", "game engine", "game development", "c", "csharp", "python", "rust"],
   "extensionKind": ["ui"],
   "engines": { "vscode": "^1.100.0" },
   "categories": ["Other"],
@@ -50,7 +50,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test out/test/**/*.test.js",
-    "package:vsix": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && vsce package --target win32-x64 --out dist/oxide-0.1.1-win32-x64.vsix",
+    "package:vsix": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && vsce package --target win32-x64 --out dist/oxide-0.1.2-win32-x64.vsix",
     "vscode:prepublish": "npm run compile"
   },
   "dependencies": {

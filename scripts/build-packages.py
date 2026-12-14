@@ -115,14 +115,11 @@ def starters(sdk, version):
         '</packageSources></configuration>', encoding='utf-8')
     for name in ['my_game.py', 'main.py', 'run.py']:
         shutil.copyfile(ROOT / 'packaging/starters/python' / name, directory / 'python' / name)
-    shutil.copyfile(ROOT / 'examples/c/hello_window.c', directory / 'c/main.c')
+    shutil.copyfile(ROOT / 'packaging/starters/c/main.c', directory / 'c/main.c')
     (directory / 'c/CMakeLists.txt').write_text(
         'cmake_minimum_required(VERSION 3.20)\nproject(MyGame C)\n'
         'find_package(Oxide CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/../../cmake" NO_DEFAULT_PATH)\n'
         'oxide_add_game(MyGame main.c)\n', encoding='utf-8')
-    # SDK examples use the public header through the SDK include directory.
-    entry = directory / 'c/main.c'
-    entry.write_text(entry.read_text().replace('"../../include/oxide.h"', '<oxide.h>'), encoding='utf-8')
 
 
 def main():

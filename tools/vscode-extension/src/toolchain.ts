@@ -23,6 +23,9 @@ export function toolchainRequirement(language: Language): ToolchainRequirement {
   if (language === 'csharp') {
     return { command: 'dotnet', arguments: ['--version'], label: '.NET 10 SDK or newer', minimumMajor: 10 };
   }
+  if (language === 'c') {
+    return { command: 'cmake', arguments: ['--version'], label: 'CMake and Visual Studio 2022 C++ build tools' };
+  }
   return { command: 'cargo', arguments: ['--version'], label: 'stable Rust with the MSVC Windows toolchain' };
 }
 

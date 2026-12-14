@@ -19,6 +19,7 @@ export function pythonModuleName(projectName: string): string {
 export function recommendedExtensions(language: Language): readonly string[] {
   if (language === 'python') return ['ms-python.python'];
   if (language === 'csharp') return ['ms-dotnettools.csdevkit'];
+  if (language === 'c') return ['ms-vscode.cpptools'];
   return ['rust-lang.rust-analyzer', 'vadimcn.vscode-lldb'];
 }
 
@@ -86,6 +87,45 @@ export function editorFiles(language: Language, projectName: string): readonly G
             preLaunchTask: 'Oxide: Build',
             program: `\${workspaceFolder}/bin/Debug/net10.0/${projectName}.dll`,
             cwd: '${workspaceFolder}', stopAtEntry: false
+          }]
+        })
+      },
+      { path: '.vscode/extensions.json', contents: json({ recommendations: recommendedExtensions(language) }) },
+      { path: '.vscode/settings.json', contents: json({ 'files.exclude': { '.oxide': true }, 'search.exclude': { '.oxide': true } }) }
+    ];
+  }
+
+  if (language === 'c') {
+    return [
+      {
+        path: '.vscode/tasks.json',
+        contents: json({
+          version: '2.0.0',
+          tasks: [
+            {
+              label: 'Oxide: Configure', type: 'process', command: 'cmake',
+              args: ['-S', '.', '-B', 'build', '-DOxide_DIR=${workspaceFolder}/.oxide/sdk/cmake'],
+              options: { cwd: '${workspaceFolder}' }, problemMatcher: []
+            },
+            {
+              label: 'Oxide: Build', type: 'process', command: 'cmake',
+              args: ['--build', 'build', '--config', 'Debug'],
+              options: { cwd: '${workspaceFolder}' }, problemMatcher: '$msCompile',
+              dependsOn: 'Oxide: Configure', dependsOrder: 'sequence',
+              group: { kind: 'build', isDefault: true }
+            }
+          ]
+        })
+      },
+      {
+        path: '.vscode/launch.json',
+        contents: json({
+          version: '0.2.0',
+          configurations: [{
+            name: 'Run Oxide Game', type: 'cppvsdbg', request: 'launch',
+            preLaunchTask: 'Oxide: Build',
+            program: `\${workspaceFolder}/build/Debug/${projectName}.exe`,
+            cwd: '${workspaceFolder}'
           }]
         })
       },

@@ -71,6 +71,7 @@ def main():
         sdk = scratch / 'sdk' / sdk_archive.stem
         starters = sdk / 'starters'
         expected_starters = [
+            starters / 'c/main.c',
             starters / 'csharp/MyGame.cs',
             starters / 'csharp/Program.cs',
             starters / 'python/my_game.py',
@@ -80,6 +81,7 @@ def main():
             starters / 'rust/src/main.rs',
         ]
         assert all(path.is_file() for path in expected_starters), 'SDK starter files are incomplete'
+        assert not (starters / 'c/assets').exists(), 'C starter must be asset-free'
         assert not (starters / 'csharp/assets').exists(), 'C# starter must be asset-free'
         assert not (starters / 'python/assets').exists(), 'Python starter must be asset-free'
         run([sys.executable, '-m', 'py_compile',
@@ -222,6 +224,9 @@ fn main() {
         run([tool, '--app', executable, '--assets', assets, '--output', rust_deployed], cwd=foreign, env=runtime_environment)
         run([rust_deployed / executable.name], cwd=foreign, env=runtime_environment)
         check_notices(rust_deployed / 'oxide-licenses')
+        c_starter_build = scratch / 'c-starter-build'
+        run(['cmake', '-S', starters / 'c', '-B', c_starter_build], env=environment)
+        run(['cmake', '--build', c_starter_build, '--config', 'Release'], env=environment)
         run([dotnet, 'build', sdk / 'starters/csharp/Game.csproj', '--configuration', 'Release', '-p:NuGetAudit=false'], env=environment)
         run(['cargo', 'build', '--release'], cwd=sdk / 'starters/rust', env=environment)
     print('Packaged consumer and relocation checks passed', flush=True)

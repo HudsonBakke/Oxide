@@ -42,6 +42,16 @@ async function materializeDependencies(
     await replaceInFile(vscode.Uri.joinPath(project, 'src/main.rs'), 'MyGame', projectName);
     return;
   }
+  if (language.id === 'c') {
+    const sdkDirectory = vscode.Uri.joinPath(privateDirectory, 'sdk');
+    for (const directory of ['bin', 'lib', 'include', 'cmake', 'licenses']) {
+      await copyDirectory(vscode.Uri.joinPath(sdk, directory), vscode.Uri.joinPath(sdkDirectory, directory));
+    }
+    await replaceInFile(vscode.Uri.joinPath(project, 'CMakeLists.txt'), '../../cmake', '.oxide/sdk/cmake');
+    await replaceInFile(vscode.Uri.joinPath(project, 'CMakeLists.txt'), 'MyGame', projectName);
+    await replaceInFile(vscode.Uri.joinPath(project, 'main.c'), 'MyGame', projectName);
+    return;
+  }
   await copyDirectory(vscode.Uri.joinPath(sdk, 'packages'), vscode.Uri.joinPath(privateDirectory, 'packages'));
   if (language.id === 'csharp') {
     await replaceInFile(vscode.Uri.joinPath(project, 'NuGet.config'),
