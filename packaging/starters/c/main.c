@@ -252,9 +252,9 @@ int main(void)
         (OxideAppConfig){.title = "MyGame", .width = 1280, .height = 720},
         callbacks);
 
-    if (game.camera != 0) oxide_camera_destroy(game.camera);
-    if (game.cube_material != 0) oxide_material_destroy(game.cube_material);
-    if (game.cube_mesh != 0) oxide_mesh_destroy(game.cube_mesh);
+    if (game.camera.value != 0) oxide_camera_destroy(game.camera);
+    if (game.cube_material.value != 0) oxide_material_destroy(game.cube_material);
+    if (game.cube_mesh.value != 0) oxide_mesh_destroy(game.cube_mesh);
 
     if (run_status != OXIDE_STATUS_OK)
     {
