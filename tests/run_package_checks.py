@@ -194,14 +194,14 @@ print('Installed Python package passed')
         # C/C++ link against the extracted SDK and get runtime staging from CMake.
         native = scratch / 'native'
         native.mkdir()
-        for source, destination in [('abi.c', 'main.c'), ('consumer.cpp', 'main.cpp')]:
-            (native / destination).write_text((ROOT / 'tests' / source).read_text().replace('"../include/oxide.h"', '<oxide.h>'), encoding='utf-8')
+        for source, destination in [('abi.c', 'main.c'), ('consumer.cpp', 'main.cpp'), ('cpp_bindings.cpp', 'bindings.cpp')]:
+            (native / destination).write_text((ROOT / 'tests' / source).read_text().replace('"../include/oxide.h"', '<oxide.h>').replace('"../include/oxide.hpp"', '<oxide.hpp>'), encoding='utf-8')
         (native / 'CMakeLists.txt').write_text(
             'cmake_minimum_required(VERSION 3.20)\nproject(Consumer C CXX)\n'
-            'find_package(Oxide CONFIG REQUIRED)\noxide_add_game(consumer_c main.c)\noxide_add_game(consumer_cpp main.cpp)\n', encoding='utf-8')
+            'find_package(Oxide CONFIG REQUIRED)\noxide_add_game(consumer_c main.c)\noxide_add_game(consumer_cpp main.cpp)\noxide_add_game(consumer_bindings bindings.cpp)\n', encoding='utf-8')
         run(['cmake', '-S', native, '-B', native / 'build', f'-DOxide_DIR={sdk / "cmake"}'], env=environment)
         run(['cmake', '--build', native / 'build', '--config', 'Release'], env=environment)
-        for name in ['consumer_c', 'consumer_cpp']:
+        for name in ['consumer_c', 'consumer_cpp', 'consumer_bindings']:
             run([native / 'build/Release' / (name + '.exe')], cwd=foreign, env=runtime_environment)
         check_notices(native / 'build/Release/oxide-licenses')
         assert digest(native / 'build/Release/oxide.dll') == manifest['native_sha256']

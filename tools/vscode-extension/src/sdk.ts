@@ -10,7 +10,7 @@ import * as vscode from 'vscode';
 import { PackageManifest, Release, expectedArchiveDigest, safeArchivePath, selectSdkAssets } from './sdk-core.js';
 
 const repository = 'HudsonBakke/Oxide';
-const sdkCacheRevision = 4;
+const sdkCacheRevision = 5;
 
 function requestUrl(url: string, redirects = 0): Promise<IncomingMessage> {
   if (redirects > 5) return Promise.reject(new Error('Too many redirects while downloading the Oxide SDK.'));

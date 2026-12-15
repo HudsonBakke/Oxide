@@ -7,14 +7,17 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace Oxide
 {
 namespace App { class Game; }
+namespace Content { class ContentManager; }
 
 class OxideException : public std::runtime_error
 {
@@ -166,6 +169,8 @@ struct Transform
 
 namespace Graphics
 {
+class Material;
+
 using Math::Angle;
 using Math::Quaternion;
 using Math::Transform;
@@ -180,6 +185,7 @@ struct Color
     float A = 1;
     constexpr Color() = default;
     constexpr Color(float r, float g, float b, float a = 1) : R(r), G(g), B(b), A(a) {}
+    explicit constexpr Color(OxideColor value) : R(value.r), G(value.g), B(value.b), A(value.a) {}
     [[nodiscard]] static constexpr Color Rgb(float r, float g, float b) { return {r, g, b, 1}; }
     [[nodiscard]] constexpr OxideColor Native() const { return {R, G, B, A}; }
     static const Color Black;
@@ -189,6 +195,62 @@ struct Color
 inline const Color Color::Black{0, 0, 0};
 inline const Color Color::White{1, 1, 1};
 inline const Color Color::Red{1, 0, 0};
+
+class Texture
+{
+public:
+    [[nodiscard]] static Texture FromRgba(
+        std::uint32_t width, std::uint32_t height, const std::vector<std::uint8_t>& pixels)
+    {
+        OxideTextureHandle handle{};
+        Detail::Check(oxide_texture_create_rgba(
+            width, height, pixels.data(), pixels.size(), &handle));
+        return Texture(handle);
+    }
+    [[nodiscard]] static Texture Solid(Color color)
+    {
+        OxideTextureHandle handle{};
+        Detail::Check(oxide_texture_solid(color.Native(), &handle));
+        return Texture(handle);
+    }
+    ~Texture() { Reset(); }
+    Texture(const Texture&) = delete;
+    Texture& operator=(const Texture&) = delete;
+    Texture(Texture&& other) noexcept
+        : handle_(std::exchange(other.handle_, OxideTextureHandle{})) {}
+    Texture& operator=(Texture&& other) noexcept
+    {
+        if (this != &other)
+        {
+            Reset();
+            handle_ = std::exchange(other.handle_, OxideTextureHandle{});
+        }
+        return *this;
+    }
+    [[nodiscard]] std::uint32_t Width() const
+    {
+        std::uint32_t value{};
+        Detail::Check(oxide_texture_width(handle_, &value));
+        return value;
+    }
+    [[nodiscard]] std::uint32_t Height() const
+    {
+        std::uint32_t value{};
+        Detail::Check(oxide_texture_height(handle_, &value));
+        return value;
+    }
+    [[nodiscard]] OxideTextureHandle Handle() const noexcept { return handle_; }
+
+private:
+    friend class Oxide::Content::ContentManager;
+    friend class Material;
+    explicit Texture(OxideTextureHandle handle) : handle_(handle) {}
+    void Reset() noexcept
+    {
+        if (handle_.value != 0) { oxide_texture_destroy(handle_); handle_ = {}; }
+    }
+    OxideTextureHandle handle_{};
+};
 
 struct Vertex
 {
@@ -225,6 +287,8 @@ public:
     [[nodiscard]] OxideMeshHandle Handle() const noexcept { return handle_; }
 
 private:
+    friend class Oxide::Content::ContentManager;
+    explicit Mesh(OxideMeshHandle handle) : handle_(handle) {}
     void Reset() noexcept { if (handle_.value != 0) { oxide_mesh_destroy(handle_); handle_ = {}; } }
     OxideMeshHandle handle_{};
 };
@@ -232,6 +296,10 @@ private:
 class Material
 {
 public:
+    explicit Material(const Texture& baseTexture)
+    {
+        Detail::Check(oxide_material_create(baseTexture.Handle(), &handle_));
+    }
     [[nodiscard]] static Material Solid(Color color)
     {
         OxideMaterialHandle handle{};
@@ -248,8 +316,55 @@ public:
         return *this;
     }
     [[nodiscard]] OxideMaterialHandle Handle() const noexcept { return handle_; }
+    [[nodiscard]] Texture BaseTexture() const
+    {
+        OxideTextureHandle value{};
+        Detail::Check(oxide_material_base_texture(handle_, &value));
+        return Texture(value);
+    }
+    [[nodiscard]] Texture NormalTexture() const
+    {
+        OxideTextureHandle value{};
+        Detail::Check(oxide_material_normal_texture(handle_, &value));
+        return Texture(value);
+    }
+    void SetNormalTexture(const Texture& value)
+    {
+        Detail::Check(oxide_material_set_normal_texture(handle_, value.Handle()));
+    }
+    [[nodiscard]] float NormalStrength() const
+    {
+        float value{}; Detail::Check(oxide_material_get_normal_strength(handle_, &value)); return value;
+    }
+    void SetNormalStrength(float value) { Detail::Check(oxide_material_set_normal_strength(handle_, value)); }
+    [[nodiscard]] Color BaseColor() const
+    {
+        OxideColor value{}; Detail::Check(oxide_material_get_base_color(handle_, &value)); return Color(value);
+    }
+    void SetBaseColor(Color value) { Detail::Check(oxide_material_set_base_color(handle_, value.Native())); }
+    [[nodiscard]] float Metallic() const
+    {
+        float value{}; Detail::Check(oxide_material_get_metallic(handle_, &value)); return value;
+    }
+    void SetMetallic(float value) { Detail::Check(oxide_material_set_metallic(handle_, value)); }
+    [[nodiscard]] float Roughness() const
+    {
+        float value{}; Detail::Check(oxide_material_get_roughness(handle_, &value)); return value;
+    }
+    void SetRoughness(float value) { Detail::Check(oxide_material_set_roughness(handle_, value)); }
+    [[nodiscard]] Color EmissiveColor() const
+    {
+        OxideColor value{}; Detail::Check(oxide_material_get_emissive_color(handle_, &value)); return Color(value);
+    }
+    void SetEmissiveColor(Color value) { Detail::Check(oxide_material_set_emissive_color(handle_, value.Native())); }
+    [[nodiscard]] float EmissiveStrength() const
+    {
+        float value{}; Detail::Check(oxide_material_get_emissive_strength(handle_, &value)); return value;
+    }
+    void SetEmissiveStrength(float value) { Detail::Check(oxide_material_set_emissive_strength(handle_, value)); }
 
 private:
+    friend class Oxide::Content::ContentManager;
     explicit Material(OxideMaterialHandle handle) : handle_(handle) {}
     void Reset() noexcept { if (handle_.value != 0) { oxide_material_destroy(handle_); handle_ = {}; } }
     OxideMaterialHandle handle_{};
@@ -296,21 +411,146 @@ private:
     OxideDirectionalLight native_{};
 };
 
+class PointLight
+{
+public:
+    PointLight(Vec3 position, Color color, float intensity, bool castsShadows = false)
+    {
+        Detail::Check(oxide_point_light_init(position.Native(), color.Native(), intensity, &native_));
+        native_.casts_shadows = castsShadows ? 1u : 0u;
+    }
+    [[nodiscard]] OxidePointLight Native() const noexcept { return native_; }
+private:
+    OxidePointLight native_{};
+};
+
+class SpotLight
+{
+public:
+    SpotLight(Vec3 position, Vec3 direction, Angle angle, Color color,
+              float intensity, bool castsShadows = false)
+    {
+        Detail::Check(oxide_spot_light_init(position.Native(), direction.Native(), angle.Native(),
+                                            color.Native(), intensity, &native_));
+        native_.casts_shadows = castsShadows ? 1u : 0u;
+    }
+    [[nodiscard]] OxideSpotLight Native() const noexcept { return native_; }
+private:
+    OxideSpotLight native_{};
+};
+
 class Graphics
 {
 public:
+    [[nodiscard]] float Exposure() const
+    {
+        float value{}; Detail::Check(oxide_graphics_get_exposure(handle_, &value)); return value;
+    }
+    void SetExposure(float value) { Detail::Check(oxide_graphics_set_exposure(handle_, value)); }
     [[nodiscard]] OxideRect FullRect() const { OxideRect result{}; Detail::Check(oxide_graphics_full_rect(handle_, &result)); return result; }
     void BindCamera(const Camera& camera, OxideRect destination) { Detail::Check(oxide_graphics_bind_camera(handle_, camera.Handle(), destination)); }
     void AddLight(const DirectionalLight& light) { Detail::Check(oxide_graphics_add_directional_light(handle_, light.Native())); }
+    void AddLight(const PointLight& light) { Detail::Check(oxide_graphics_add_point_light(handle_, light.Native())); }
+    void AddLight(const SpotLight& light) { Detail::Check(oxide_graphics_add_spot_light(handle_, light.Native())); }
+    void ClearLights() { Detail::Check(oxide_graphics_clear_lights(handle_)); }
     void DrawMesh(const Mesh& mesh, const Material& material, const Transform& transform)
     {
         Detail::Check(oxide_graphics_draw_mesh(handle_, mesh.Handle(), material.Handle(), transform.Native()));
+    }
+    void DrawMesh(const Mesh& mesh, const Material& material, const Transform& transform,
+                  float transparency, std::uint64_t instanceId = 0)
+    {
+        Detail::Check(oxide_graphics_draw_mesh_instance(
+            handle_, mesh.Handle(), material.Handle(), transform.Native(), transparency, instanceId));
     }
 
 private:
     friend class Oxide::App::Game;
     explicit Graphics(OxideGraphicsHandle handle) : handle_(handle) {}
     OxideGraphicsHandle handle_{};
+};
+}
+
+namespace Content
+{
+class ContentManager
+{
+public:
+    explicit ContentManager(
+        std::filesystem::path cacheDirectory = {},
+        std::filesystem::path rootDirectory = std::filesystem::current_path())
+        : rootDirectory_(std::filesystem::absolute(std::move(rootDirectory)))
+    {
+        if (cacheDirectory.empty())
+            Detail::Check(oxide_content_manager_create(&handle_));
+        else
+        {
+            const std::string path = std::filesystem::absolute(cacheDirectory).u8string();
+            Detail::Check(oxide_content_manager_create_with_cache_directory(path.c_str(), &handle_));
+        }
+    }
+    ~ContentManager() { Reset(); }
+    ContentManager(const ContentManager&) = delete;
+    ContentManager& operator=(const ContentManager&) = delete;
+    ContentManager(ContentManager&& other) noexcept
+        : handle_(std::exchange(other.handle_, OxideContentManagerHandle{})),
+          rootDirectory_(std::move(other.rootDirectory_)) {}
+    ContentManager& operator=(ContentManager&& other) noexcept
+    {
+        if (this != &other)
+        {
+            Reset();
+            handle_ = std::exchange(other.handle_, OxideContentManagerHandle{});
+            rootDirectory_ = std::move(other.rootDirectory_);
+        }
+        return *this;
+    }
+    [[nodiscard]] const std::filesystem::path& RootDirectory() const noexcept { return rootDirectory_; }
+
+    template<class T>
+    [[nodiscard]] T Load(const std::filesystem::path& path, const std::string& subObject = "") const
+    {
+        const std::string absolute = std::filesystem::absolute(rootDirectory_ / path).u8string();
+        if constexpr (std::is_same_v<T, Graphics::Mesh>)
+        {
+            OxideMeshHandle value{};
+            if (subObject.empty())
+                Detail::Check(oxide_content_load_mesh(handle_, absolute.c_str(), &value));
+            else
+                Detail::Check(oxide_content_load_mesh_sub(handle_, absolute.c_str(), subObject.c_str(), &value));
+            return Graphics::Mesh(value);
+        }
+        else if constexpr (std::is_same_v<T, Graphics::Material>)
+        {
+            OxideMaterialHandle value{};
+            if (subObject.empty())
+                Detail::Check(oxide_content_load_material(handle_, absolute.c_str(), &value));
+            else
+                Detail::Check(oxide_content_load_material_sub(handle_, absolute.c_str(), subObject.c_str(), &value));
+            return Graphics::Material(value);
+        }
+        else if constexpr (std::is_same_v<T, Graphics::Texture>)
+        {
+            OxideTextureHandle value{};
+            if (subObject.empty())
+                Detail::Check(oxide_content_load_texture(handle_, absolute.c_str(), &value));
+            else
+                Detail::Check(oxide_content_load_texture_sub(handle_, absolute.c_str(), subObject.c_str(), &value));
+            return Graphics::Texture(value);
+        }
+        else
+        {
+            static_assert(!sizeof(T), "Unsupported Oxide content type");
+        }
+    }
+
+private:
+    void Reset() noexcept
+    {
+        if (handle_.value != 0) { oxide_content_manager_destroy(handle_); handle_ = {}; }
+    }
+    OxideContentManagerHandle handle_{};
+    std::filesystem::path rootDirectory_;
 };
 }
 
