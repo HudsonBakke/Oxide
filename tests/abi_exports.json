@@ -1065,6 +1065,19 @@
       "OxideMouseState*"
     ]
   ],
+  "oxide_native_execute_f64": [
+    "OxideStatus",
+    [
+      "constuint8_t*",
+      "size_t",
+      "constOxideNativeBuffer*",
+      "size_t",
+      "constdouble*",
+      "size_t",
+      "size_t",
+      "uint8_t"
+    ]
+  ],
   "oxide_point_light_init": [
     "OxideStatus",
     [

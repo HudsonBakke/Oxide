@@ -9,6 +9,7 @@ mod content;
 mod error;
 mod graphics;
 mod input;
+mod native;
 mod registry;
 mod resources;
 mod types;

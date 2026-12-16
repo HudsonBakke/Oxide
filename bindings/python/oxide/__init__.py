@@ -47,6 +47,14 @@ from .content import (
     Vertex,
 )
 
+from .native import (
+    Buffer,
+    NativeCompileError,
+    NativeFunction,
+    native,
+    parallel,
+)
+
 from .graphics import (
     Draw2DOptions,
     TextOptions,
@@ -62,6 +70,11 @@ from .graphics import (
 )
 
 __all__ = [
+    "Buffer",
+    "NativeCompileError",
+    "NativeFunction",
+    "native",
+    "parallel",
     "Draw2DOptions", "TextOptions",
     "Audio", "AudioSettings", "AudioSource", "AudioListener", "PlaybackState", "AudioError",
     "Keyboard",

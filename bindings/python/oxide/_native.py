@@ -17,6 +17,13 @@ from .math import (
 )
 
 
+class NativeBufferView(ctypes.Structure):
+    _fields_ = [
+        ("data", ctypes.c_void_p),
+        ("length", ctypes.c_size_t),
+    ]
+
+
 class NativeGameTime(ctypes.Structure):
     _fields_ = [
         ("delta_seconds", ctypes.c_double),
@@ -169,6 +176,19 @@ lib.oxide_graphics_get_exposure.argtypes = [
 lib.oxide_graphics_get_exposure.restype = ctypes.c_int
 lib.oxide_graphics_set_exposure.argtypes = [NativeGraphicsHandle, ctypes.c_float]
 lib.oxide_graphics_set_exposure.restype = ctypes.c_int
+
+
+lib.oxide_native_execute_f64.argtypes = [
+    ctypes.POINTER(ctypes.c_uint8),
+    ctypes.c_size_t,
+    ctypes.POINTER(NativeBufferView),
+    ctypes.c_size_t,
+    ctypes.POINTER(ctypes.c_double),
+    ctypes.c_size_t,
+    ctypes.c_size_t,
+    ctypes.c_uint8,
+]
+lib.oxide_native_execute_f64.restype = ctypes.c_int
 
 
 lib.oxide_last_error_message.argtypes = []

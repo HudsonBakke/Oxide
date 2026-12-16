@@ -1701,6 +1701,20 @@ OXIDE_API OxideStatus oxide_graphics_set_exposure(OxideGraphicsHandle graphics, 
      */
     OXIDE_API OxideStatus oxide_graphics_bind_camera_3d_with_resolution(OxideGraphicsHandle graphics, OxideCameraHandle camera, OxideRect3D destination, uint32_t width, uint32_t height);
 
+
+    /** A contiguous f64 buffer supplied to an Oxide native execution plan.
+     * This low-level entry point supports the Python @oxide.native compiler.
+     */
+    typedef struct OxideNativeBuffer {
+        /** Address of length contiguous double values. */ void *data;
+        /** Number of addressable values. */ size_t length;
+    } OxideNativeBuffer;
+    /** Validates and executes a Python-compiled numeric plan.
+     * Buffers must cover iteration_count values. parallel permits independent
+     * iterations to run concurrently. Program bytes are an internal format.
+     */
+    OXIDE_API OxideStatus oxide_native_execute_f64(const uint8_t *program, size_t program_length, const OxideNativeBuffer *buffers, size_t buffer_count, const double *scalars, size_t scalar_count, size_t iteration_count, uint8_t parallel);
+
 #ifdef __cplusplus
 }
 #endif

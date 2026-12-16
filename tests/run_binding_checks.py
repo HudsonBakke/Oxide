@@ -42,5 +42,5 @@ if options.dotnet:
 else:
     run([sys.executable, '-m', 'compileall', '-q', 'bindings/python/oxide', 'examples/python', 'tests'])
     run([sys.executable, '-c', 'import oxide; import oxide.app; import oxide.collision; import oxide.content; import oxide.graphics; import oxide.input; import oxide.math'])
-    for path in ['python_abi.py', 'python_raycast.py', 'python_math.py', 'python_shadows.py', 'python_audio.py', 'python_monitors.py', 'python_sprites.py', 'python_lifecycle.py', 'python_resources.py']:
+    for path in ['python_abi.py', 'python_raycast.py', 'python_math.py', 'python_shadows.py', 'python_audio.py', 'python_monitors.py', 'python_sprites.py', 'python_lifecycle.py', 'python_resources.py', 'python_native.py']:
         run([sys.executable, str(Path('tests') / path)])
